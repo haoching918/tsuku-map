@@ -12,6 +12,7 @@ test.beforeEach(async ({ page }) => {
     page.getByRole("heading", { name: "TsukuMap", exact: true }),
   ).toBeVisible();
   await expect(page.getByTestId("route-time")).toHaveText("32秒");
+  await expect(page.getByRole("button", { name: "エレベーター経路", exact: true })).toBeDisabled();
 });
 test("departure and arrival autocomplete show selected places and update route", async ({
   page,
@@ -170,22 +171,19 @@ test("map stairs advance consecutive floors and route steps highlight their loca
     ).toHaveAttribute("aria-pressed", "true");
     await expect(map.locator(".selected-step-marker")).toHaveCount(1);
   }
-  await map.locator('.transition-marker[title*="3階へ移動"]').first().click();
-  await expect(
-    page.getByRole("button", { name: "3階", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(map.locator(".transition-marker")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "4階", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.locator(".steps li:not(.is-transition) button").first().click();
   await expect(
     page.getByRole("button", { name: "1階", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await expect(map.locator(".selected-step-path")).toHaveCount(1);
   await expect(map.locator(".selected-step-marker")).toHaveCount(1);
-  await expect(map.locator(".selected-step-label")).toContainText(
-    "選択した地点",
-  );
+  await expect(map.locator(".selected-step-label")).toHaveCount(0);
   await choose(page, "目的地", "3A201");
   await expect(map.locator(".selected-step-marker")).toHaveCount(0);
-  await page.getByRole("button", { name: /別の経路/ }).click();
+  await page.getByRole("button", { name: "エレベーター経路", exact: true }).click();
+  await expect(page.getByTestId("route-time")).toHaveText("1分16秒");
   const elevator = map.locator(
     '.transition-marker[title*="エレベーターで2階へ移動"]',
   );

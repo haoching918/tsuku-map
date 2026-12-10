@@ -142,9 +142,9 @@ export default function CampusMap({
     (f) =>
       routeIds.has(f.properties.id) &&
       f.properties.kind === "transition" &&
-      (f.properties.fromFloor === floor || f.properties.toFloor === floor),
+      f.properties.fromFloor === floor,
   );
-  // Prefer the outgoing transition when consecutive floors share a stairwell.
+  // Only forward transitions are actionable; stop at the final route floor.
   const transitionMarkers = new Map<string, (typeof transitions)[number]>();
   for (const segment of transitions) {
     const p = segment.properties;
@@ -287,11 +287,7 @@ export default function CampusMap({
               iconSize: [24, 24],
               iconAnchor: [12, 12],
             })}
-          >
-            <Tooltip permanent direction="top" className="selected-step-label">
-              選択した地点 · {japaneseLabel(selectedStep.text)}
-            </Tooltip>
-          </Marker>
+          />
         )}
         {places.map((f) => (
           <CircleMarker

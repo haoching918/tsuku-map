@@ -41,6 +41,9 @@ export default function RoutePanel({
       </section>
     );
   if (!selected) return null;
+  const elevatorRoute = lookup.routes
+    .filter((r) => r.elevatorCount > 0 && r.stairsCount === 0)
+    .sort((a, b) => a.sourceTimeSeconds - b.sourceTimeSeconds)[0];
   const endpointWarnings = [selected.originId, selected.destinationId]
     .filter((id, i, a) => a.indexOf(id) === i)
     .flatMap((id) => {
@@ -65,6 +68,16 @@ export default function RoutePanel({
       <div className="section-heading">
         <span>経路の候補</span>
         <span>徒歩のみ</span>
+      </div>
+      <div className="elevator-choice">
+        <button
+          disabled={!elevatorRoute}
+          aria-pressed={!!elevatorRoute && selected.id === elevatorRoute.id}
+          onClick={() => elevatorRoute && onRankChange(elevatorRoute.rank)}
+        >
+          エレベーター経路
+        </button>
+        {!elevatorRoute && <small>階段を使わないエレベーター経路は、この組合せの提供結果にありません。</small>}
       </div>
       <div className="route-tabs">
         {lookup.routes.map((r) => (

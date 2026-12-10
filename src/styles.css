@@ -1159,3 +1159,9 @@ h1 {
   outline: 3px solid #d47c16;
   outline-offset: 4px;
 }
+
+.elevator-choice { display: grid; gap: 8px; margin-bottom: 12px; }
+.elevator-choice button { border: 1px solid #d9cbea; border-radius: 18px; padding: 10px 16px; color: #47216d; background: white; cursor: pointer; font: inherit; }
+.elevator-choice button[aria-pressed="true"] { color: white; background: #47216d; }
+.elevator-choice button:disabled { opacity: .5; cursor: default; }
+.elevator-choice small { color: #81718e; line-height: 1.6; }
