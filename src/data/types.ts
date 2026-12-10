@@ -1,6 +1,7 @@
 import type { Feature, FeatureCollection, Point, Geometry } from "geojson";
 export type Floor = "1F" | "2F" | "3F" | "4F" | "5F";
 export interface Props {
+  buildingId?: string;
   id: string;
   name: string;
   floorId: Floor;

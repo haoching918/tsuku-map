@@ -7,7 +7,7 @@ export default function DataNotice({ manifest }: { manifest: Manifest }) {
         実地未検証の研究用データ
       </div>
       <p>
-        3A棟の徒歩経路（一部の屋外通路を含む）。5階は一部、キャンパス全体の屋外・自転車は対象外です。
+        第三エリアの徒歩経路（一部の屋外通路を含む）。5階は一部、キャンパス全体の屋外・自転車は対象外です。
       </p>
       <p className="symmetry-note">
         往復の通行条件と所要時間は同じと仮定しています。
@@ -16,7 +16,7 @@ export default function DataNotice({ manifest }: { manifest: Manifest }) {
         <summary>データと算出条件</summary>
         <dl>
           <dt>収録</dt>
-          <dd>46地点・往復2,070組の最速結果</dd>
+          <dd>3A・3B・3C・3D・3K・3L棟、第3体育館、周辺の屋外地点</dd>
           <dt>歩行速度</dt>
           <dd>毎秒1.2メートル</dd>
           <dt>階段 / エレベーター</dt>
@@ -32,7 +32,9 @@ export default function DataNotice({ manifest }: { manifest: Manifest }) {
           <dt>変換日</dt>
           <dd>{manifest.generatedAt}（現地確認日ではありません）</dd>
           <dt>出典</dt>
-          <dd>グループ提供の3Aネットワーク・経路表</dd>
+          <dd>
+            グループ提供の3Aネットワーク・経路表。追加の棟はキャンパスマップ印刷版31〜36頁から作成。入口位置・連絡通路・距離は推定。
+          </dd>
         </dl>
       </details>
     </section>

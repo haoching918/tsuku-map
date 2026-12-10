@@ -40,23 +40,31 @@ function contains(g: Geometry, x: number, y: number) {
 const latlng = (p: number[]): L.LatLngTuple => [p[1], p[0]];
 function ViewEffects({
   dataset,
+  route,
   selectedPlaceId,
   stepId,
   floor,
 }: {
   dataset: Dataset;
+  route: Route | undefined;
   selectedPlaceId: string | null;
   stepId: string | null;
   floor: Floor;
 }) {
   const map = useMap();
   useEffect(() => {
+    const path = new Set(route?.pathIds);
+    const points = [...dataset.places.features, ...dataset.nodes.features];
+    const visible = path.size
+      ? points.filter((f) => path.has(f.properties.id))
+      : points;
     map.fitBounds(
-      L.latLngBounds(
-        dataset.places.features.map((f) => latlng(f.geometry.coordinates)),
-      ).pad(0.28),
+      L.latLngBounds(visible.map((f) => latlng(f.geometry.coordinates))).pad(
+        0.25,
+      ),
+      { maxZoom: 20 },
     );
-  }, [map, dataset]);
+  }, [map, dataset.places, dataset.nodes, route]);
   useEffect(() => {
     const p = dataset.places.features.find(
       (f) => f.properties.id === selectedPlaceId,
@@ -207,6 +215,7 @@ export default function CampusMap({
         <ZoomControl position="bottomright" />
         <AttributionControl prefix={false} />
         <ViewEffects
+          route={route}
           dataset={dataset}
           selectedPlaceId={selectedPlaceId}
           stepId={stepId}
@@ -410,9 +419,7 @@ export default function CampusMap({
       </MapContainer>
       <div className="map-stamp">
         <span className="eyebrow">筑波大学 第3エリア</span>
-        <strong>
-          3A <span>棟</span>
-        </strong>
+        <strong>第三エリア</strong>
         <small>{floorLabel(floor)} · 徒歩経路</small>
       </div>
       <div className="map-legend">
