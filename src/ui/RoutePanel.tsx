@@ -1,0 +1,150 @@
+import type { Dataset, Route } from "../data/types";
+import type { RouteLookupResult } from "../routes/catalog";
+export function timeLabel(seconds: number) {
+  const n = Math.round(seconds);
+  return n < 60
+    ? n + "秒"
+    : Math.floor(n / 60) + "分" + String(n % 60).padStart(2, "0") + "秒";
+}
+const messages = {
+  same_place: "出発地と目的地が同じです",
+  reverse_not_supplied: "逆方向の経路データは未提供",
+  outside_coverage: "この地点は対象範囲外です",
+  not_supplied: "この組合せの結果は未提供",
+};
+export default function RoutePanel({
+  lookup,
+  dataset,
+  selected,
+  onRankChange,
+  onStepSelect,
+  selectedStepId,
+}: {
+  lookup: RouteLookupResult;
+  dataset: Dataset;
+  selected: Route | undefined;
+  onRankChange: (rank: number) => void;
+  onStepSelect: (id: string) => void;
+  selectedStepId: string | null;
+}) {
+  if (lookup.status !== "available")
+    return (
+      <section className="empty-result" role="status">
+        <div className="empty-symbol">↝</div>
+        <h3>{messages[lookup.status]}</h3>
+        <p>
+          {lookup.status === "reverse_not_supplied"
+            ? "提供された方向の結果だけを表示します。出発地と目的地を入れ替えて確認できます。"
+            : "登録された3A棟内の地点を選んでください。"}
+        </p>
+      </section>
+    );
+  if (!selected) return null;
+  const endpointWarnings = [selected.originId, selected.destinationId]
+    .filter((id, i, a) => a.indexOf(id) === i)
+    .flatMap((id) => {
+      const p = dataset.places.features.find((f) => f.properties.id === id);
+      const room = dataset.rooms.features.find((f) => f.properties.id === id);
+      return [
+        ...(room?.properties.boundaryCheck ? ["境界要確認：" + id] : []),
+        ...(p?.properties.sourceConfidence === "low"
+          ? ["地点の確度が低い：" + id]
+          : []),
+      ];
+    });
+  const selectedSegments = new Set(selected.segmentIds);
+  const outdoor = dataset.segments.features.some(
+    (f) =>
+      selectedSegments.has(f.properties.id) && f.properties.linkKind === "屋外",
+  );
+  const wanted = new Set(selected.stepIds);
+  const steps = dataset.steps.filter((s) => wanted.has(s.id));
+  return (
+    <section className="route-results">
+      <div className="section-heading">
+        <span>ROUTE OPTIONS</span>
+        <span>徒歩のみ</span>
+      </div>
+      <div className="route-tabs">
+        {lookup.routes.map((r) => (
+          <button
+            key={r.id}
+            aria-pressed={r.rank === selected.rank}
+            onClick={() => onRankChange(r.rank)}
+          >
+            <span>{r.rank === 1 ? "提供データ内の最速結果" : "別の経路"}</span>
+            <strong>{timeLabel(r.sourceTimeSeconds)}</strong>
+          </button>
+        ))}
+      </div>
+      {lookup.routes.length === 1 && (
+        <p className="small-note">代替結果は未提供</p>
+      )}
+      <div className="route-summary">
+        <div>
+          <span className="eyebrow">推定所要時間</span>
+          <strong data-testid="route-time">
+            {timeLabel(selected.sourceTimeSeconds)}
+          </strong>
+        </div>
+        <div className="route-distance">
+          <strong>
+            {selected.sourceLengthM.toFixed(1)}
+            <small> m</small>
+          </strong>
+          <span>データ上の経路長</span>
+        </div>
+      </div>
+      {outdoor && <p className="route-warning">一部の屋外通路を含みます</p>}
+      {endpointWarnings.map((message) => (
+        <p key={message} className="route-warning">
+          {message}
+        </p>
+      ))}
+      <div className="route-facts">
+        <span>↟ 階段 {selected.stairsCount}回</span>
+        <span>↕ EV {selected.elevatorCount}回</span>
+        <span>{selected.floorChanges}回の階移動</span>
+      </div>
+      {selected.lowConfidenceCount > 0 && (
+        <div className="route-warning">
+          <span aria-hidden="true">△</span> 要確認の区間を
+          {selected.lowConfidenceCount}件含みます
+        </div>
+      )}
+      <div className="section-heading steps-heading">
+        <span>WAYPOINTS</span>
+        <span>経由地点・階移動</span>
+      </div>
+      <p className="small-note">位置の自動追跡・右左折案内はありません。</p>
+      <ol className="steps">
+        {steps.map((s, i) => (
+          <li
+            key={s.id}
+            className={s.kind === "transition" ? "is-transition" : ""}
+          >
+            <button
+              aria-pressed={selectedStepId === s.id}
+              onClick={() => onStepSelect(s.id)}
+            >
+              <span className="step-number">
+                {s.kind === "transition"
+                  ? "↕"
+                  : String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="step-text">
+                {s.text}
+                <small>
+                  {s.fromFloor === s.toFloor
+                    ? s.toFloor
+                    : s.fromFloor + " → " + s.toFloor}
+                </small>
+              </span>
+              {s.kind === "transition" && <span className="step-go">↗</span>}
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

@@ -1,0 +1,33 @@
+{
+  "pointCount": 129,
+  "edgeCount": 125,
+  "verticalCount": 14,
+  "routeCount": 2053,
+  "encodingWarnings": [
+    {
+      "record": 9,
+      "field": "STATUS",
+      "rawHex": "434845434b3a91bc82cc8bb38eba82c693af82b694cd88cd288ad482cc95c782aa95c282b682c481",
+      "message": "元の状態文が途中で切れています"
+    },
+    {
+      "record": 10,
+      "field": "STATUS",
+      "rawHex": "434845434b3a91bc82cc8bb38eba82c693af82b694cd88cd288ad482cc95c782aa95c282b682c481",
+      "message": "元の状態文が途中で切れています"
+    },
+    {
+      "record": 21,
+      "field": "STATUS",
+      "rawHex": "434845434b3a91bc82cc8bb38eba82c693af82b694cd88cd288ad482cc95c782aa95c282b682c481",
+      "message": "元の状態文が途中で切れています"
+    },
+    {
+      "record": 22,
+      "field": "STATUS",
+      "rawHex": "434845434b3a91bc82cc8bb38eba82c693af82b694cd88cd288ad482cc95c782aa95c282b682c481",
+      "message": "元の状態文が途中で切れています"
+    }
+  ],
+  "lowConfidenceRank1": 1023
+}

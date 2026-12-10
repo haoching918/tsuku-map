@@ -1,0 +1,37 @@
+import type { Manifest } from "../data/types";
+export default function DataNotice({ manifest }: { manifest: Manifest }) {
+  return (
+    <section className="data-notice">
+      <div className="notice-title">
+        <span className="status-dot" />
+        実地未検証の研究用データ
+      </div>
+      <p>
+        3A棟の徒歩経路（一部の屋外通路を含む）。5Fは一部、キャンパス全体の屋外・自転車は対象外です。
+      </p>
+      <details>
+        <summary>データと算出条件</summary>
+        <dl>
+          <dt>収録</dt>
+          <dd>46地点・1,035組の最速結果</dd>
+          <dt>歩行速度</dt>
+          <dd>1.2 m/s</dd>
+          <dt>階段 / EV</dt>
+          <dd>25秒 / 40秒・各階（EV待ちを含む）</dd>
+          <dt>経路長</dt>
+          <dd>上下移動の距離は含みません</dd>
+          <dt>制約</dt>
+          <dd>
+            扉・混雑・通行許可は未検証。階の位置合わせ・部屋の境界に要確認箇所があります。
+          </dd>
+          <dt>版</dt>
+          <dd>{manifest.datasetVersion}</dd>
+          <dt>変換日</dt>
+          <dd>{manifest.generatedAt}（現地確認日ではありません）</dd>
+          <dt>出典</dt>
+          <dd>グループ提供の3Aネットワーク・経路表</dd>
+        </dl>
+      </details>
+    </section>
+  );
+}

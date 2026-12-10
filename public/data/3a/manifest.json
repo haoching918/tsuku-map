@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "3a-indoor",
+  "datasetVersion": "55498f31327c",
+  "generatedAt": "2026-12-10",
+  "verifiedAt": null,
+  "files": {
+    "places.geojson": "3b63c097d7bd86a6934865550232211a657809129ece079dc409ec441c474574",
+    "nodes.geojson": "d68456e3467bc19e353744a55a8ea81f91f6bd21bd2b81fc5aaa009b6635f111",
+    "rooms.geojson": "62e0701fd5ac0d0d3b0daef33ef032e8a961836dc027d67c93efe18d518304f7",
+    "edges.geojson": "67bae0c4ea09a0ccfaa99414578297958e5b6bada3f7ebf00c51f8562b8245a8",
+    "routes.json": "0e486215b5336fd008bd5557d99eb8e862c7d81c1e0a91a7f39f569f607fde58",
+    "route-segments.geojson": "cf3d2c810ca68d87409b3c9b9bc8cb69b539976cf2fa6c7dee9be3252add8e12",
+    "directions.json": "21aca106f000e622e058a916ebf5fa799ab021385b504f46445892895ed9d5b4"
+  },
+  "sources": {
+    "network-data/3A座標変換済み/3A_nodes/3A_nodes.shp": "c87ede0f7bfebadcd4a118f76d4236180a87b38743dfbe8e602fe9c7e7aa5a20",
+    "network-data/3A座標変換済み/3A_nodes/3A_nodes.shx": "082de22b0afa67be0b255a4558cabfe27ce721614487f5b629e702f54e41b415",
+    "network-data/3A座標変換済み/3A_nodes/3A_nodes.dbf": "9b3a2fc758d77851bb29271d55fd1b67dc1d3406b5e37cf773a69a2a8127c79d",
+    "network-data/3A座標変換済み/3A_nodes/3A_nodes.prj": "3259f0e55290a82b1350646f604e8a7ee1e2136c0320a40fad838ab40819fff8",
+    "network-data/3A座標変換済み/3A_rooms/3A_rooms.shp": "2823a37be78a7c3c2fe6ad16bdc385c5b7874ad27b51d1be7a275574220d96eb",
+    "network-data/3A座標変換済み/3A_rooms/3A_rooms.shx": "69489e4b49127e7a63279dd418b2017cb55a821c834bc327dd92b64a5364dd9f",
+    "network-data/3A座標変換済み/3A_rooms/3A_rooms.dbf": "63fc67d423b6021377261ca6319efa09faf16d7ebc909fcfd527d536edfd5383",
+    "network-data/3A座標変換済み/3A_rooms/3A_rooms.prj": "3259f0e55290a82b1350646f604e8a7ee1e2136c0320a40fad838ab40819fff8",
+    "network-data/3A座標変換済み/3A_room_polygons/3A_room_polygons.shp": "f94fd6564ebf5f89eb17aaab0d42d45fb874500c00587acbf556fe1ad74ca00c",
+    "network-data/3A座標変換済み/3A_room_polygons/3A_room_polygons.shx": "5b71e4b0f69e0dec5664156ed1ae6907a9283d02fbf559eeb2bda8e754734ba6",
+    "network-data/3A座標変換済み/3A_room_polygons/3A_room_polygons.dbf": "9f5398848d127c6e60c64bae5ff0bec282b6ecbeeba8382891965730c2ba53d8",
+    "network-data/3A座標変換済み/3A_room_polygons/3A_room_polygons.prj": "3259f0e55290a82b1350646f604e8a7ee1e2136c0320a40fad838ab40819fff8",
+    "network-data/3A座標変換済み/3A_edge全体/3A_edge全体.shp": "bc115303ba15d5ad023ce823bb6d5597cc4fee5f00d9a3d90964b075749ef9eb",
+    "network-data/3A座標変換済み/3A_edge全体/3A_edge全体.shx": "30cbc4924f25ac9707465c58590589054fe1162820791e1df6228827e907b15d",
+    "network-data/3A座標変換済み/3A_edge全体/3A_edge全体.dbf": "27a8bda6aa64b8c4eedea91d683d94288bb14e74faf8b37df688d03af3018a66",
+    "network-data/3A座標変換済み/3A_edge全体/3A_edge全体.prj": "3259f0e55290a82b1350646f604e8a7ee1e2136c0320a40fad838ab40819fff8",
+    "network-data/deliverables_3A/deliverables_3A/tables/routes_3A.csv": "b7f19c0fd45f174489c125d74e207bb87f358405352dc64540bccb0fa9ffb299",
+    "network-data/deliverables_3A/deliverables_3A/tables/3A_vertical_links.csv": "505148d7ec0c0bd33c7b8635390c1beeaacd5847535f971e1b273e5adb1069fb",
+    "network-data/deliverables_3A/deliverables_3A/tables/3A_graph.json": "2c309683b3454b13d469ec26fa998ad3e29e8f806338da092704c3a511d79095"
+  },
+  "coverage": {
+    "buildingIds": [
+      "3A"
+    ],
+    "floors": [
+      "1F",
+      "2F",
+      "3F",
+      "4F",
+      "5F"
+    ],
+    "modes": [
+      "walk"
+    ],
+    "partialFloors": [
+      "5F"
+    ]
+  },
+  "costModel": {
+    "walkSpeedMps": 1.2,
+    "stairsSecondsPerFloor": 25,
+    "elevatorSecondsPerFloor": 40
+  },
+  "reversePolicy": "not_supplied",
+  "provisional": true,
+  "counts": {
+    "pointCount": 129,
+    "edgeCount": 125,
+    "verticalCount": 14,
+    "routeCount": 2053,
+    "encodingWarnings": [
+      {
+        "record": 9,
+        "field": "STATUS",
+        "rawHex": "434845434b3a91bc82cc8bb38eba82c693af82b694cd88cd288ad482cc95c782aa95c282b682c481",
+        "message": "元の状態文が途中で切れています"
+      },
+      {
+        "record": 10,
+        "field": "STATUS",
+        "rawHex": "434845434b3a91bc82cc8bb38eba82c693af82b694cd88cd288ad482cc95c782aa95c282b682c481",
+        "message": "元の状態文が途中で切れています"
+      },
+      {
+        "record": 21,
+        "field": "STATUS",
+        "rawHex": "434845434b3a91bc82cc8bb38eba82c693af82b694cd88cd288ad482cc95c782aa95c282b682c481",
+        "message": "元の状態文が途中で切れています"
+      },
+      {
+        "record": 22,
+        "field": "STATUS",
+        "rawHex": "434845434b3a91bc82cc8bb38eba82c693af82b694cd88cd288ad482cc95c782aa95c282b682c481",
+        "message": "元の状態文が途中で切れています"
+      }
+    ],
+    "lowConfidenceRank1": 1023
+  }
+}

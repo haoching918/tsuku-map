@@ -1,0 +1,7 @@
+network-data/
+.venv/
+.git/
+test-results/
+playwright-report/
+reports/*.png
+routes_3A(in).csv
