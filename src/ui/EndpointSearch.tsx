@@ -30,7 +30,9 @@ export default function EndpointSearch({
       floorLabel(selected.floorId) +
       "）"
     : "";
-  const term = normalizeSearch(query).replace(/\([1-5]階\)$/, "").trim();
+  const term = normalizeSearch(query)
+    .replace(/\([1-5]階\)$/, "")
+    .trim();
   const results = places.features
     .filter(
       (f) =>
@@ -151,7 +153,12 @@ export default function EndpointSearch({
                 <strong>
                   {f.properties.id} {f.properties.name}
                 </strong>
-                <small>3A棟 · {floorLabel(f.properties.floorId)}</small>
+                <small>
+                  {["屋外", "体育館"].includes(f.properties.buildingId ?? "")
+                    ? f.properties.buildingId
+                    : f.properties.buildingId + "棟"}{" "}
+                  · {floorLabel(f.properties.floorId)}
+                </small>
               </span>
               <span aria-hidden="true">↗</span>
             </li>

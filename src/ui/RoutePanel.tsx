@@ -40,7 +40,7 @@ export default function RoutePanel({
         <p>
           {lookup.status === "reverse_not_supplied"
             ? "提供された方向の結果だけを表示します。出発地と目的地を入れ替えて確認できます。"
-            : "登録された3A棟内の地点を選んでください。"}
+            : "登録された第三エリアの地点を選んでください。"}
         </p>
       </section>
     );
@@ -133,7 +133,13 @@ export default function RoutePanel({
               onRankChange(r.rank);
             }}
           >
-            <span>{r.rank === 1 ? "提供データ内の最速結果" : "別の経路"}</span>
+            <span>
+              {r.rank === 1
+                ? r.id.startsWith("campus/")
+                  ? "地図から推定した最速経路"
+                  : "提供データ内の最速結果"
+                : "別の経路"}
+            </span>
             <strong>{timeLabel(r.sourceTimeSeconds)}</strong>
             <small>
               {r.sourceLengthM.toFixed(0)} m ·{" "}
