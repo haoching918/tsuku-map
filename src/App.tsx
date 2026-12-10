@@ -4,7 +4,8 @@ import { loadDataset } from "./data/loadDataset";
 import { buildRouteCatalog, getRouteOptions } from "./routes/catalog";
 import { appReducer, initialState } from "./state/appState";
 import CampusMap from "./map/CampusMap";
-import PlaceSearch from "./ui/PlaceSearch";
+import EndpointSearch from "./ui/EndpointSearch";
+import { floorLabel } from "./ui/labels";
 import RoutePanel from "./ui/RoutePanel";
 import DataNotice from "./ui/DataNotice";
 const floors: Floor[] = ["1F", "2F", "3F", "4F", "5F"];
@@ -14,7 +15,7 @@ function Header() {
       <a
         className="brand"
         href={import.meta.env.BASE_URL}
-        aria-label="3A Walking Atlas ホーム"
+        aria-label="TsukuMap ホーム"
       >
         <span className="brand-icon" aria-hidden="true">
           <svg viewBox="0 0 32 32">
@@ -29,12 +30,11 @@ function Header() {
           </svg>
         </span>
         <span>
-          <span className="brand-kicker">TSUKUBA CAMPUS / ROUTE STUDY</span>
-          <h1>3A Walking Atlas</h1>
+          <h1>TsukuMap</h1>
         </span>
       </a>
       <div className="header-meta">
-        <span className="research-badge">RESEARCH PROTOTYPE</span>
+        <span className="research-badge">研究用プロトタイプ</span>
         <span className="header-location">筑波大学 第3エリア · 3A棟</span>
       </div>
     </header>
@@ -78,7 +78,7 @@ function Viewer({ dataset }: { dataset: Dataset }) {
           </button>
           <div className="sidebar-body">
             <div className="intro">
-              <span className="eyebrow">EXPLORE THE INSIDE</span>
+              <span className="eyebrow">筑波大学の屋内経路</span>
               <h2>
                 次の場所へ、
                 <br />
@@ -90,12 +90,61 @@ function Viewer({ dataset }: { dataset: Dataset }) {
                 3A棟の歩行経路を見てみよう。
               </p>
             </div>
-            <PlaceSearch places={dataset.places} onSelect={choosePlace} />
+            <section className="journey-form" aria-label="経路の設定">
+              <div className="journey-rail" aria-hidden="true">
+                <span className="origin-ring" />
+                <span className="rail-dots">⋮</span>
+                <svg className="destination-pin" viewBox="0 0 24 28">
+                  <path
+                    d="M12 26S3 16 3 10a9 9 0 0 1 18 0c0 6-9 16-9 16Z"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                  />
+                  <circle cx="12" cy="10" r="3" fill="currentColor" />
+                </svg>
+              </div>
+              <div className="journey-fields">
+                <EndpointSearch
+                  label="出発地"
+                  places={dataset.places}
+                  value={state.originId}
+                  onSelect={(id) =>
+                    dispatch({ type: "origin", id, floor: getFloor(id) })
+                  }
+                />
+                <EndpointSearch
+                  label="目的地"
+                  places={dataset.places}
+                  value={state.destinationId}
+                  onSelect={(id) =>
+                    dispatch({
+                      type: "destination",
+                      id,
+                      floor: getFloor(state.originId),
+                    })
+                  }
+                />
+              </div>
+              <button
+                className="swap-button"
+                aria-label="出発地と目的地を入れ替える"
+                onClick={() =>
+                  dispatch({
+                    type: "swap",
+                    floor: getFloor(state.destinationId),
+                  })
+                }
+              >
+                ↕
+              </button>
+            </section>
             {selectedPlace && (
               <section className="selected-place" data-testid="selected-place">
                 <div>
                   <span className="eyebrow">
-                    SELECTED PLACE · {selectedPlace.properties.floorId}
+                    選択中の場所 ·{" "}
+                    {floorLabel(selectedPlace.properties.floorId)}
                   </span>
                   <strong>{selectedPlace.properties.id}</strong>
                   <p>{selectedPlace.properties.name}</p>
@@ -140,70 +189,6 @@ function Viewer({ dataset }: { dataset: Dataset }) {
                 </div>
               </section>
             )}
-            <section className="journey-form" aria-label="経路の設定">
-              <div className="journey-fields">
-                <label>
-                  <span className="field-marker">A</span>
-                  <span className="field-content">
-                    <span>出発地</span>
-                    <select
-                      aria-label="出発地"
-                      value={state.originId}
-                      onChange={(e) =>
-                        dispatch({
-                          type: "origin",
-                          id: e.target.value,
-                          floor: getFloor(e.target.value),
-                        })
-                      }
-                    >
-                      {dataset.places.features.map((f) => (
-                        <option key={f.properties.id} value={f.properties.id}>
-                          {f.properties.id} · {f.properties.name}（
-                          {f.properties.floorId}）
-                        </option>
-                      ))}
-                    </select>
-                  </span>
-                </label>
-                <label>
-                  <span className="field-marker destination">B</span>
-                  <span className="field-content">
-                    <span>目的地</span>
-                    <select
-                      aria-label="目的地"
-                      value={state.destinationId}
-                      onChange={(e) =>
-                        dispatch({
-                          type: "destination",
-                          id: e.target.value,
-                          floor: getFloor(state.originId),
-                        })
-                      }
-                    >
-                      {dataset.places.features.map((f) => (
-                        <option key={f.properties.id} value={f.properties.id}>
-                          {f.properties.id} · {f.properties.name}（
-                          {f.properties.floorId}）
-                        </option>
-                      ))}
-                    </select>
-                  </span>
-                </label>
-              </div>
-              <button
-                className="swap-button"
-                aria-label="出発地と目的地を入れ替える"
-                onClick={() =>
-                  dispatch({
-                    type: "swap",
-                    floor: getFloor(state.destinationId),
-                  })
-                }
-              >
-                ↕
-              </button>
-            </section>
             <RoutePanel
               lookup={lookup}
               dataset={dataset}
@@ -223,7 +208,7 @@ function Viewer({ dataset }: { dataset: Dataset }) {
             />
             <DataNotice manifest={dataset.manifest} />
             <footer className="sidebar-footer">
-              都市・地域解析学 <span>2026 · GROUP PROJECT</span>
+              都市・地域解析学 <span>2026年度 · グループ研究</span>
             </footer>
           </div>
         </aside>
@@ -237,16 +222,16 @@ function Viewer({ dataset }: { dataset: Dataset }) {
             stepId={state.selectedStepId}
           />
           <nav className="floor-control" aria-label="表示する階">
-            <span>FLOOR</span>
+            <span>階を選択</span>
             {floors.map((f) => (
               <button
                 key={f}
-                aria-label={f}
-                title={f === "5F" ? "5F（北側の一部のみ）" : f}
+                aria-label={floorLabel(f)}
+                title={f === "5F" ? "5階（北側の一部のみ）" : floorLabel(f)}
                 aria-pressed={state.selectedFloor === f}
                 onClick={() => dispatch({ type: "floor", floor: f })}
               >
-                {f}
+                {floorLabel(f)}
                 {f === "5F" && <i aria-hidden="true" />}
               </button>
             ))}
@@ -255,8 +240,8 @@ function Viewer({ dataset }: { dataset: Dataset }) {
             <span className="status-dot" />
             3A棟の収録範囲 ·{" "}
             {state.selectedFloor === "5F"
-              ? "5Fは北側の一部を収録"
-              : "46地点 / 1F–5F"}
+              ? "5階は北側の一部を収録"
+              : "46地点 / 1〜5階"}
             <span>研究用・暫定版</span>
           </div>
         </section>
@@ -286,7 +271,7 @@ export default function App() {
       <>
         <Header />
         <main className="loading-screen">
-          <span className="eyebrow">DATA UNAVAILABLE</span>
+          <span className="eyebrow">読込エラー</span>
           <h2>データを読み込めませんでした</h2>
           <p role="alert">{error}</p>
           <button onClick={() => location.reload()}>再読み込み</button>
@@ -299,7 +284,7 @@ export default function App() {
         <Header />
         <main className="loading-screen">
           <span className="loading-orbit" />
-          <span className="eyebrow">PREPARING YOUR MAP</span>
+          <span className="eyebrow">地図を準備しています</span>
           <h2>3A棟の経路データを読み込んでいます</h2>
           <p>地点・経路・階の整合性を確認しています。</p>
         </main>

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "datasetId": "3a-indoor",
-  "datasetVersion": "55498f31327c",
+  "datasetVersion": "5ff961461ceb",
   "generatedAt": "2026-12-10",
   "verifiedAt": null,
   "files": {
@@ -9,9 +9,9 @@
     "nodes.geojson": "d68456e3467bc19e353744a55a8ea81f91f6bd21bd2b81fc5aaa009b6635f111",
     "rooms.geojson": "62e0701fd5ac0d0d3b0daef33ef032e8a961836dc027d67c93efe18d518304f7",
     "edges.geojson": "67bae0c4ea09a0ccfaa99414578297958e5b6bada3f7ebf00c51f8562b8245a8",
-    "routes.json": "0e486215b5336fd008bd5557d99eb8e862c7d81c1e0a91a7f39f569f607fde58",
-    "route-segments.geojson": "cf3d2c810ca68d87409b3c9b9bc8cb69b539976cf2fa6c7dee9be3252add8e12",
-    "directions.json": "21aca106f000e622e058a916ebf5fa799ab021385b504f46445892895ed9d5b4"
+    "routes.json": "0c550e6143b2d072b7350cf8f69324e6c76ae6c13d65d511b3ab80ffadfc822f",
+    "route-segments.geojson": "2527936b2a4fdd64471509bbad456d7bf2b248c1da1f6b1c5f843d4270e419e6",
+    "directions.json": "4957dbd44618e26fea83f0d16df3902c952ff54dd51fc506036d8118bbca2e94"
   },
   "sources": {
     "network-data/3A座標変換済み/3A_nodes/3A_nodes.shp": "c87ede0f7bfebadcd4a118f76d4236180a87b38743dfbe8e602fe9c7e7aa5a20",
@@ -57,13 +57,13 @@
     "stairsSecondsPerFloor": 25,
     "elevatorSecondsPerFloor": 40
   },
-  "reversePolicy": "not_supplied",
+  "reversePolicy": "assumed_symmetric",
   "provisional": true,
   "counts": {
     "pointCount": 129,
     "edgeCount": 125,
     "verticalCount": 14,
-    "routeCount": 2053,
+    "routeCount": 4106,
     "encodingWarnings": [
       {
         "record": 9,
@@ -90,6 +90,6 @@
         "message": "元の状態文が途中で切れています"
       }
     ],
-    "lowConfidenceRank1": 1023
+    "lowConfidenceRank1": 2046
   }
 }

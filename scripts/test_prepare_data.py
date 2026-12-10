@@ -44,10 +44,24 @@ class DataTests(unittest.TestCase):
         self.assertEqual((r['sourceTimeSeconds'],r['elevatorCount']), (76,1))
 
     def test_all_routes_resolve(self):
-        self.assertEqual(len(self.compiled['routes']),2053)
-        self.assertEqual(sum(r['rank']==1 for r in self.compiled['routes']),1035)
+        self.assertEqual(len(self.compiled['routes']),4106)
+        self.assertEqual(sum(r['rank']==1 for r in self.compiled['routes']),2070)
         self.assertEqual(len(self.data['vertical']),14)
         self.assertEqual(len(self.data['points']),129)
+
+    def test_symmetric_routes_reverse_nodes_and_floor_transitions(self):
+        forward=self.route('3A102','3A201')
+        backward=self.route('3A201','3A102')
+        self.assertEqual(backward['pathIds'],list(reversed(forward['pathIds'])))
+        self.assertEqual(backward['sourceTimeSeconds'],forward['sourceTimeSeconds'])
+        self.assertTrue(backward['assumedSymmetric'])
+        transitions=[f for f in self.compiled['segments']['features'] if f['properties']['routeId']==backward['id'] and f['properties']['kind']=='transition']
+        self.assertEqual((transitions[0]['properties']['fromFloor'],transitions[0]['properties']['toFloor']),('2F','1F'))
+
+    def test_symmetric_alternative_and_missing_alternative(self):
+        self.assertEqual(self.route('3A201','3A102',2)['sourceTimeSeconds'],76)
+        matches=[r for r in self.compiled['routes'] if r['originId']=='3A113' and r['destinationId']=='3A103']
+        self.assertEqual(len(matches),1)
 
     def test_unresolved_path_fails(self):
         data=copy.deepcopy(self.data)

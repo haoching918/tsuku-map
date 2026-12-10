@@ -17,6 +17,7 @@ export interface Route {
   destinationId: string;
   mode: "walk";
   rank: number;
+  assumedSymmetric: boolean;
   sourceTimeSeconds: number;
   sourceLengthM: number;
   pathIds: string[];
@@ -58,6 +59,7 @@ export interface Manifest {
   datasetVersion: string;
   generatedAt: string;
   verifiedAt: null | string;
+  reversePolicy: "assumed_symmetric";
   files: Record<string, string>;
   coverage: { floors: Floor[]; partialFloors: Floor[] };
   counts: {

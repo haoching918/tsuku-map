@@ -23,7 +23,7 @@ function mockFetch() {
 it("loads and verifies actual release from subpath", async () => {
   const fetcher = mockFetch();
   const d = await loadDataset("/tsuku-map/data/3a/", fetcher);
-  expect(d.routes).toHaveLength(2053);
+  expect(d.routes).toHaveLength(4106);
   expect(
     fetcher.mock.calls.every(([url]) => String(url).startsWith("/tsuku-map/")),
   ).toBe(true);

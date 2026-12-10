@@ -9,8 +9,10 @@ import {
   Marker,
   useMap,
   ZoomControl,
+  AttributionControl,
 } from "react-leaflet";
 import L from "leaflet";
+import { floorLabel, japaneseLabel } from "../ui/labels";
 import type { Dataset, Floor, Route } from "../data/types";
 import type { Feature, Geometry, Polygon, MultiPolygon } from "geojson";
 function containsRing(x: number, y: number, ring: number[][]) {
@@ -137,7 +139,7 @@ export default function CampusMap({
         zoom={20}
         maxZoom={22}
         zoomControl={false}
-        attributionControl
+        attributionControl={false}
       >
         <TileLayer
           url="https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png"
@@ -149,6 +151,7 @@ export default function CampusMap({
           eventHandlers={{ tileerror: () => setTileError(true) }}
         />
         <ZoomControl position="bottomright" />
+        <AttributionControl prefix={false} />
         <ViewEffects
           dataset={dataset}
           selectedPlaceId={selectedPlaceId}
@@ -159,9 +162,9 @@ export default function CampusMap({
             key={"rooms-" + floor}
             data={rooms}
             style={(f) => ({
-              color: f?.properties.boundaryCheck ? "#ac7c4b" : "#a8b7a5",
+              color: f?.properties.boundaryCheck ? "#af7c3b" : "#b5abc3",
               weight: 1.2,
-              fillColor: f?.properties.boundaryCheck ? "#e9d9ba" : "#f8f5e8",
+              fillColor: f?.properties.boundaryCheck ? "#fff0d8" : "#f5f2fa",
               fillOpacity: 0.83,
               dashArray: f?.properties.boundaryCheck ? "4 4" : undefined,
             })}
@@ -182,7 +185,7 @@ export default function CampusMap({
             data={edges}
             interactive={false}
             style={{
-              color: "#8ba59a",
+              color: "#b7aac9",
               weight: 2,
               dashArray: "3 6",
               opacity: 0.65,
@@ -195,7 +198,7 @@ export default function CampusMap({
             data={active}
             interactive={false}
             style={{
-              color: "#b95732",
+              color: "#47216d",
               weight: 5,
               opacity: 0.95,
               lineCap: "round",
@@ -209,10 +212,10 @@ export default function CampusMap({
             center={latlng(f.geometry.coordinates)}
             radius={selectedPlaceId === f.properties.id ? 7 : 3.5}
             pathOptions={{
-              color: "#fffdf7",
+              color: "#ffffff",
               weight: 2,
               fillColor:
-                selectedPlaceId === f.properties.id ? "#b95732" : "#34594d",
+                selectedPlaceId === f.properties.id ? "#47216d" : "#6a438c",
               fillOpacity: 1,
             }}
             eventHandlers={{ click: () => onPlaceSelect(f.properties.id) }}
@@ -236,14 +239,14 @@ export default function CampusMap({
               center={latlng(f.geometry.coordinates)}
               radius={4}
               pathOptions={{
-                color: "#52796b",
+                color: "#6a438c",
                 weight: 1,
-                fillColor: "#fffdf7",
+                fillColor: "#ffffff",
                 fillOpacity: 1,
               }}
             >
               <Tooltip>
-                {f.properties.name} · {floor}
+                {japaneseLabel(f.properties.name)} · {floorLabel(floor)}
               </Tooltip>
             </CircleMarker>
           ))}
@@ -259,6 +262,7 @@ export default function CampusMap({
             <Marker
               key={p.id + "-" + floor}
               position={latlng(xy)}
+              alt="階移動"
               icon={L.divIcon({
                 className: "transition-marker",
                 html: "↕",
@@ -267,7 +271,8 @@ export default function CampusMap({
               })}
             >
               <Tooltip>
-                {p.linkKind} {p.fromFloor} → {p.toFloor}
+                {japaneseLabel(p.linkKind)} {floorLabel(p.fromFloor)} →{" "}
+                {floorLabel(p.toFloor)}
               </Tooltip>
             </Marker>
           ) : null;
@@ -278,9 +283,10 @@ export default function CampusMap({
             <Marker
               key={e.text + "-" + e.id}
               position={latlng(p.geometry.coordinates)}
+              alt={e.text === "A" ? "出発地" : "目的地"}
               icon={L.divIcon({
                 className: "endpoint-marker endpoint-" + e.text,
-                html: e.text,
+                html: e.text === "A" ? "出" : "着",
                 iconSize: [28, 34],
                 iconAnchor: [14, 32],
               })}
@@ -289,11 +295,11 @@ export default function CampusMap({
         })}
       </MapContainer>
       <div className="map-stamp">
-        <span className="eyebrow">UNIVERSITY OF TSUKUBA</span>
+        <span className="eyebrow">筑波大学 第3エリア</span>
         <strong>
-          3A <span>Building</span>
+          3A <span>棟</span>
         </strong>
-        <small>{floor} FLOOR PLAN · 徒歩ネットワーク</small>
+        <small>{floorLabel(floor)} · 徒歩経路</small>
       </div>
       <div className="map-legend">
         <span>

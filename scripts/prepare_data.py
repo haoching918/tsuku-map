@@ -112,7 +112,16 @@ def compile_routes(data):
         planar[key]=edge
     for v in data['vertical']:vertical[frozenset((v['from'],v['to']))]=v
     for e in data['graph']['edges']:graph[frozenset((e['a'],e['b']))]=e
-    for row in data['routes']:
+    source_keys={(r['from_id'],r['to_id'],r['rank']) for r in data['routes']}
+    rows=[dict(r, assumed_symmetric=False) for r in data['routes']]
+    for original in data['routes']:
+        if (original['to_id'],original['from_id'],original['rank']) not in source_keys:
+            reverse=dict(original)
+            reverse['from_id'],reverse['to_id']=original['to_id'],original['from_id']
+            reverse['path']=' > '.join(reversed([x.strip() for x in original['path'].split('>')]))
+            reverse['assumed_symmetric']=True
+            rows.append(reverse)
+    for row in rows:
         path=[x.strip() for x in row['path'].split('>')]
         if path[0]!=row['from_id'] or path[-1]!=row['to_id']:raise ValueError('Path endpoint mismatch')
         if any(x not in points for x in path):raise ValueError('unknown path ID')
@@ -143,18 +152,18 @@ def compile_routes(data):
             stepid=f'{rid}:step{i:03d}';step_ids.append(stepid)
             steps.append({'id':stepid,'routeId':rid,'sequence':i,'kind':common['kind'],'text':text,'fromFloor':pa['floorId'],'toFloor':pb['floorId'],'segmentIds':[sid],'nodeId':b})
         if abs(cost-sec)>.501:raise ValueError(f'Route cost mismatch {rid}')
-        routes.append({'id':rid,'originId':path[0],'destinationId':path[-1],'mode':'walk','rank':rank,'sourceTimeSeconds':sec,'sourceLengthM':length,'pathIds':path,'segmentIds':segment_ids,'stepIds':step_ids,'lowConfidenceCount':low,'floorChanges':int(row['floors']),'stairsCount':int(row['stairs']),'elevatorCount':int(row['ev'])})
+        routes.append({'id':rid,'originId':path[0],'destinationId':path[-1],'mode':'walk','rank':rank,'assumedSymmetric':row['assumed_symmetric'],'sourceTimeSeconds':sec,'sourceLengthM':length,'pathIds':path,'segmentIds':segment_ids,'stepIds':step_ids,'lowConfidenceCount':low,'floorChanges':int(row['floors']),'stairsCount':int(row['stairs']),'elevatorCount':int(row['ev'])})
     return {'routes':routes,'segments':fc(segments),'steps':steps}
 
 def write_dataset(output,layers,routes,report,source_files):
     output=Path(output);output.parent.mkdir(parents=True,exist_ok=True)
     payload={**layers,'routes.json':routes['routes'],'route-segments.geojson':routes['segments'],'directions.json':routes['steps']}
-    version=hashlib.sha256(json.dumps(source_files,sort_keys=True).encode()).hexdigest()[:12]
+    version=hashlib.sha256(json.dumps({'sources':source_files,'reversePolicy':'assumed_symmetric'},sort_keys=True).encode()).hexdigest()[:12]
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
         stage=Path(temp);hashes={}
         for name,value in payload.items():
             raw=json.dumps(value,ensure_ascii=False,separators=(',',':')).encode();(stage/name).write_bytes(raw);hashes[name]=hashlib.sha256(raw).hexdigest()
-        manifest={'schemaVersion':1,'datasetId':'3a-indoor','datasetVersion':version,'generatedAt':date.today().isoformat(),'verifiedAt':None,'files':hashes,'sources':source_files,'coverage':{'buildingIds':['3A'],'floors':['1F','2F','3F','4F','5F'],'modes':['walk'],'partialFloors':['5F']},'costModel':{'walkSpeedMps':1.2,'stairsSecondsPerFloor':25,'elevatorSecondsPerFloor':40},'reversePolicy':'not_supplied','provisional':True,'counts':report}
+        manifest={'schemaVersion':1,'datasetId':'3a-indoor','datasetVersion':version,'generatedAt':date.today().isoformat(),'verifiedAt':None,'files':hashes,'sources':source_files,'coverage':{'buildingIds':['3A'],'floors':['1F','2F','3F','4F','5F'],'modes':['walk'],'partialFloors':['5F']},'costModel':{'walkSpeedMps':1.2,'stairsSecondsPerFloor':25,'elevatorSecondsPerFloor':40},'reversePolicy':'assumed_symmetric','provisional':True,'counts':report}
         (stage/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
         output.mkdir(exist_ok=True)
         for name in [*FILES,'manifest.json']:shutil.copyfile(stage/name,output/name)

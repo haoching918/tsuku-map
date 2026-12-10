@@ -318,3 +318,12 @@ modeはwalk／bike／bike_then_walk等の明確な識別子とする。シナリ
 - Route解析・時間コストと実形状：https://doc.esri.com/en/arcgis-pro/latest/tool-reference/network-analyst/make-route-analysis-layer.html
 - OD費用表と経路形状の違い：https://doc.esri.com/en/arcgis-pro/latest/help/analysis/networks/network-analyst-solver-types.html
 - GeoJSON出力：https://doc.esri.com/en/arcgis-pro/latest/tool-reference/conversion/features-to-json.html
+
+
+## 16. 最新のユーザー指定による上書き：対称アクセス・表示
+
+- 往復の通行条件と時間は同じと仮定する。§15の「方向不一致の結果を流用しない」は、元結果の点列・形状・階移動・案内を正しく反転する場合に限り変更する。これは実測や通行許可の確認を意味しない。
+- 元CSVの2,053件は維持し、派生表示用データに対称反転2,053件を追加する。結果ごとのassumedSymmetricとmanifestのreversePolicyに記録する。
+- ブランドはTsukuMap。画面の操作ラベルは日本語、教室ID・元データの固有名詞は維持。
+- 筑波大学公式サイト（https://www.tsukuba.ac.jp/）の紫#47216d・白背景・日本語書体を参考に、角丸のUIとする。大学公式アプリとは称さない。
+- 出発地・目的地は現在の選択値を表示する検索欄とし、候補から独立して選択できる。入替ボタンと出発・到着の位置記号を付ける。

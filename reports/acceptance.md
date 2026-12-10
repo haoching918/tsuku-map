@@ -28,3 +28,12 @@ Date: 2026-12-10. Scope: provisional 3A walking-route viewer, not campus-wide ve
 The data contains low-confidence links and four CHECK room polygons. The PoC deliberately shows these as provisional rather than claiming they are verified. Source GIS/plan files are excluded from Git; only derived display data is included. No Vercel deployment was performed.
 
 Production smoke check: a compiled build with APP_BASE=/tsuku-map/ was served with the matching preview base. The app loaded its hashed data, displayed the 32-second route and selected the 76-second elevator alternative. The first preview used a mismatched root base and failed to load; correcting the preview configuration resolved it. The final dist build uses / for normal Vercel deployment.
+
+
+## ユーザー指定による更新：対称アクセスと日本語UI
+
+以前の「逆方向を生成しない」という仕様は、ユーザーの明示指定により変更。元経路を再探索せず、順序・線形状・階移動・案内を反転し、時間・距離を維持する。対称性は仮定として表示し、元CSVは変更しない。
+
+表示結果は4,106件（最速2,070件・代替2,036件）。出発地／目的地の検索候補はマウス・タッチ・上下キー・Enterで選択でき、未確定の入力やEscapeでは経路を勝手に変えない。筑波大学公式サイトの紫・白・日本語書体を参考に、角丸の画面へ更新した。元データの固有名詞と教室識別子は保持。
+
+更新後の確認：Python 12件、Vitest 16件、Playwright 14件（デスクトップ／モバイル）が成功。選択済み検索欄を再フォーカスした場合の候補表示、全角入力、未一致・Escape、往復の同時間・階移動反転、代替なし、境界・低確度警告の維持を確認。型チェック・lint・production buildも成功。大学サイトの実描画を確認し、紫#47216d・白背景・日本語書体を採用した。デスクトップ／モバイルのスクリーンショットを確認済み。

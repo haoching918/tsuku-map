@@ -15,10 +15,16 @@ describe("provided routes only", () => {
       status: "available",
       routes: [{ sourceTimeSeconds: 62 }, { sourceTimeSeconds: 76 }],
     }));
-  it("does not invent reverse results", () =>
-    expect(getRouteOptions(catalog, "3A101", "3A102").status).toBe(
-      "reverse_not_supplied",
-    ));
+  it("uses explicitly assumed symmetric reverse results", () => {
+    const result = getRouteOptions(catalog, "3A201", "3A102");
+    expect(result).toMatchObject({
+      status: "available",
+      routes: [
+        { sourceTimeSeconds: 62, assumedSymmetric: true },
+        { sourceTimeSeconds: 76, assumedSymmetric: true },
+      ],
+    });
+  });
   it("distinguishes same and outside", () => {
     expect(getRouteOptions(catalog, "3A102", "3A102").status).toBe(
       "same_place",

@@ -1,3 +1,4 @@
+import { floorLabel, japaneseLabel } from "./labels";
 import type { Dataset, Route } from "../data/types";
 import type { RouteLookupResult } from "../routes/catalog";
 export function timeLabel(seconds: number) {
@@ -62,7 +63,7 @@ export default function RoutePanel({
   return (
     <section className="route-results">
       <div className="section-heading">
-        <span>ROUTE OPTIONS</span>
+        <span>経路の候補</span>
         <span>徒歩のみ</span>
       </div>
       <div className="route-tabs">
@@ -103,7 +104,7 @@ export default function RoutePanel({
       ))}
       <div className="route-facts">
         <span>↟ 階段 {selected.stairsCount}回</span>
-        <span>↕ EV {selected.elevatorCount}回</span>
+        <span>↕ エレベーター {selected.elevatorCount}回</span>
         <span>{selected.floorChanges}回の階移動</span>
       </div>
       {selected.lowConfidenceCount > 0 && (
@@ -113,7 +114,7 @@ export default function RoutePanel({
         </div>
       )}
       <div className="section-heading steps-heading">
-        <span>WAYPOINTS</span>
+        <span>経由地点</span>
         <span>経由地点・階移動</span>
       </div>
       <p className="small-note">位置の自動追跡・右左折案内はありません。</p>
@@ -133,11 +134,11 @@ export default function RoutePanel({
                   : String(i + 1).padStart(2, "0")}
               </span>
               <span className="step-text">
-                {s.text}
+                {japaneseLabel(s.text)}
                 <small>
                   {s.fromFloor === s.toFloor
-                    ? s.toFloor
-                    : s.fromFloor + " → " + s.toFloor}
+                    ? floorLabel(s.toFloor)
+                    : floorLabel(s.fromFloor) + " → " + floorLabel(s.toFloor)}
                 </small>
               </span>
               {s.kind === "transition" && <span className="step-go">↗</span>}
