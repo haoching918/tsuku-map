@@ -81,19 +81,6 @@ function Viewer({ dataset }: { dataset: Dataset }) {
             <span>{expanded ? "−" : "＋"}</span>
           </button>
           <div className="sidebar-body">
-            <div className="intro">
-              <span className="eyebrow">筑波大学の屋内経路</span>
-              <h2>
-                次の場所へ、
-                <br />
-                ひとつずつ。
-              </h2>
-              <p>
-                教室から教室へ。階をつなぐ、
-                <br />
-                3A棟の歩行経路を見てみよう。
-              </p>
-            </div>
             <section className="journey-form" aria-label="経路の設定">
               <div className="journey-rail" aria-hidden="true">
                 <span className="origin-ring" />
@@ -143,56 +130,6 @@ function Viewer({ dataset }: { dataset: Dataset }) {
                 ↕
               </button>
             </section>
-            {selectedPlace && (
-              <section className="selected-place" data-testid="selected-place">
-                <div>
-                  <span className="eyebrow">
-                    選択中の場所 ·{" "}
-                    {floorLabel(selectedPlace.properties.floorId)}
-                  </span>
-                  <strong>{selectedPlace.properties.id}</strong>
-                  <p>{selectedPlace.properties.name}</p>
-                  <small>
-                    データ確度：
-                    {(
-                      { high: "高", mid: "中", low: "低" } as Record<
-                        string,
-                        string
-                      >
-                    )[selectedPlace.properties.sourceConfidence || ""] ||
-                      "不明"}
-                    （未検証）
-                  </small>
-                  {selectedRoom?.properties.boundaryCheck && (
-                    <span className="check-badge">境界要確認</span>
-                  )}
-                </div>
-                <div className="place-actions">
-                  <button
-                    onClick={() =>
-                      dispatch({
-                        type: "origin",
-                        id: selectedPlace.properties.id,
-                        floor: getFloor(selectedPlace.properties.id),
-                      })
-                    }
-                  >
-                    ここから
-                  </button>
-                  <button
-                    onClick={() =>
-                      dispatch({
-                        type: "destination",
-                        id: selectedPlace.properties.id,
-                        floor: getFloor(state.originId),
-                      })
-                    }
-                  >
-                    ここへ
-                  </button>
-                </div>
-              </section>
-            )}
             <RoutePanel
               lookup={lookup}
               dataset={dataset}
@@ -220,6 +157,66 @@ function Viewer({ dataset }: { dataset: Dataset }) {
           </div>
         </aside>
         <section className="map-area" aria-label="3A棟の地図">
+          {selectedPlace && (
+            <section
+              className="selected-place place-details"
+              aria-label="場所の詳細"
+              data-testid="selected-place"
+            >
+              <button
+                className="place-close"
+                aria-label="場所の詳細を閉じる"
+                onClick={() => dispatch({ type: "clear-place" })}
+              >
+                ×
+              </button>
+              <div>
+                <span className="eyebrow">
+                  選択中の場所 · {floorLabel(selectedPlace.properties.floorId)}
+                </span>
+                <strong>{selectedPlace.properties.id}</strong>
+                <p>{selectedPlace.properties.name}</p>
+                <small>
+                  データ確度：
+                  {(
+                    { high: "高", mid: "中", low: "低" } as Record<
+                      string,
+                      string
+                    >
+                  )[selectedPlace.properties.sourceConfidence || ""] || "不明"}
+                  （未検証）
+                </small>
+                {selectedRoom?.properties.boundaryCheck && (
+                  <span className="check-badge">境界要確認</span>
+                )}
+              </div>
+              <div className="place-actions">
+                <button
+                  onClick={() =>
+                    dispatch({
+                      type: "origin",
+                      id: selectedPlace.properties.id,
+                      floor: getFloor(selectedPlace.properties.id),
+                    })
+                  }
+                >
+                  ここから
+                </button>
+                <button
+                  onClick={() =>
+                    dispatch({
+                      type: "destination",
+                      id: selectedPlace.properties.id,
+                      floor: getFloor(state.originId),
+                    })
+                  }
+                >
+                  ここへ
+                </button>
+              </div>
+            </section>
+          )}
+
           <CampusMap
             dataset={dataset}
             floor={state.selectedFloor}

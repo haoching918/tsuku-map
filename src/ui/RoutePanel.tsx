@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { floorLabel, japaneseLabel } from "./labels";
 import type { Dataset, Route } from "../data/types";
 import type { RouteLookupResult } from "../routes/catalog";
@@ -28,6 +29,9 @@ export default function RoutePanel({
   onStepSelect: (id: string) => void;
   selectedStepId: string | null;
 }) {
+  const [elevatorSelection, setElevatorSelection] = useState<string | null>(
+    null,
+  );
   if (lookup.status !== "available")
     return (
       <section className="empty-result" role="status">
@@ -69,25 +73,76 @@ export default function RoutePanel({
         <span>経路の候補</span>
         <span>徒歩のみ</span>
       </div>
-      <div className="elevator-choice">
-        <button
-          disabled={!elevatorRoute}
-          aria-pressed={!!elevatorRoute && selected.id === elevatorRoute.id}
-          onClick={() => elevatorRoute && onRankChange(elevatorRoute.rank)}
-        >
-          エレベーター経路
-        </button>
-        {!elevatorRoute && <small>階段を使わないエレベーター経路は、この組合せの提供結果にありません。</small>}
-      </div>
+      <details className="route-options">
+        <summary>経路オプション</summary>
+        <fieldset>
+          <legend>経路の選び方</legend>
+          <label>
+            <input
+              type="radio"
+              name="route-preference"
+              checked={
+                selected.rank === lookup.routes[0].rank &&
+                elevatorSelection !== selected.id
+              }
+              onChange={() => {
+                setElevatorSelection(null);
+                onRankChange(lookup.routes[0].rank);
+              }}
+            />
+            最速の経路
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="route-preference"
+              disabled={!elevatorRoute}
+              checked={
+                !!elevatorRoute &&
+                selected.id === elevatorRoute.id &&
+                elevatorSelection === selected.id
+              }
+              onChange={() => {
+                if (elevatorRoute) {
+                  setElevatorSelection(elevatorRoute.id);
+                  onRankChange(elevatorRoute.rank);
+                }
+              }}
+            />
+            エレベーター経路
+          </label>
+          {!elevatorRoute && (
+            <p className="small-note">
+              {selected.floorChanges === 0
+                ? "この経路は階の移動がありません。"
+                : "階段を使わないエレベーター経路は提供結果にありません。"}
+            </p>
+          )}
+          <p className="small-note">
+            提供された候補から選択します。階段を避ける経路の再計算には未対応です。
+          </p>
+        </fieldset>
+      </details>
       <div className="route-tabs">
         {lookup.routes.map((r) => (
           <button
             key={r.id}
             aria-pressed={r.rank === selected.rank}
-            onClick={() => onRankChange(r.rank)}
+            onClick={() => {
+              setElevatorSelection(null);
+              onRankChange(r.rank);
+            }}
           >
             <span>{r.rank === 1 ? "提供データ内の最速結果" : "別の経路"}</span>
             <strong>{timeLabel(r.sourceTimeSeconds)}</strong>
+            <small>
+              {r.sourceLengthM.toFixed(0)} m ·{" "}
+              {r.floorChanges === 0
+                ? "同じ階"
+                : r.stairsCount === 0
+                  ? "エレベーター"
+                  : "階段あり"}
+            </small>
           </button>
         ))}
       </div>
@@ -126,39 +181,42 @@ export default function RoutePanel({
           {selected.lowConfidenceCount}件含みます
         </div>
       )}
-      <div className="section-heading steps-heading">
-        <span>経由地点</span>
-        <span>経由地点・階移動</span>
-      </div>
-      <p className="small-note">位置の自動追跡・右左折案内はありません。</p>
-      <ol className="steps">
-        {steps.map((s, i) => (
-          <li
-            key={s.id}
-            className={s.kind === "transition" ? "is-transition" : ""}
-          >
-            <button
-              aria-pressed={selectedStepId === s.id}
-              onClick={() => onStepSelect(s.id)}
+      <details className="route-directions">
+        <summary>経路の詳細</summary>
+        <div className="section-heading steps-heading">
+          <span>経由地点</span>
+          <span>経由地点・階移動</span>
+        </div>
+        <p className="small-note">位置の自動追跡・右左折案内はありません。</p>
+        <ol className="steps">
+          {steps.map((s, i) => (
+            <li
+              key={s.id}
+              className={s.kind === "transition" ? "is-transition" : ""}
             >
-              <span className="step-number">
-                {s.kind === "transition"
-                  ? "↕"
-                  : String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="step-text">
-                {japaneseLabel(s.text)}
-                <small>
-                  {s.fromFloor === s.toFloor
-                    ? floorLabel(s.toFloor)
-                    : floorLabel(s.fromFloor) + " → " + floorLabel(s.toFloor)}
-                </small>
-              </span>
-              {s.kind === "transition" && <span className="step-go">↗</span>}
-            </button>
-          </li>
-        ))}
-      </ol>
+              <button
+                aria-pressed={selectedStepId === s.id}
+                onClick={() => onStepSelect(s.id)}
+              >
+                <span className="step-number">
+                  {s.kind === "transition"
+                    ? "↕"
+                    : String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="step-text">
+                  {japaneseLabel(s.text)}
+                  <small>
+                    {s.fromFloor === s.toFloor
+                      ? floorLabel(s.toFloor)
+                      : floorLabel(s.fromFloor) + " → " + floorLabel(s.toFloor)}
+                  </small>
+                </span>
+                {s.kind === "transition" && <span className="step-go">↗</span>}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </details>
     </section>
   );
 }

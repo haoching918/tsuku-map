@@ -1160,8 +1160,156 @@ h1 {
   outline-offset: 4px;
 }
 
-.elevator-choice { display: grid; gap: 8px; margin-bottom: 12px; }
-.elevator-choice button { border: 1px solid #d9cbea; border-radius: 18px; padding: 10px 16px; color: #47216d; background: white; cursor: pointer; font: inherit; }
-.elevator-choice button[aria-pressed="true"] { color: white; background: #47216d; }
-.elevator-choice button:disabled { opacity: .5; cursor: default; }
-.elevator-choice small { color: #81718e; line-height: 1.6; }
+.elevator-choice {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.elevator-choice button {
+  border: 1px solid #d9cbea;
+  border-radius: 18px;
+  padding: 10px 16px;
+  color: #47216d;
+  background: white;
+  cursor: pointer;
+  font: inherit;
+}
+.elevator-choice button[aria-pressed="true"] {
+  color: white;
+  background: #47216d;
+}
+.elevator-choice button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.elevator-choice small {
+  color: #81718e;
+  line-height: 1.6;
+}
+
+/* Compact route choices and a separate place card beside the route panel. */
+.route-options {
+  margin: 14px 0;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+.route-options summary {
+  cursor: pointer;
+  color: #47216d;
+  font-size: 13px;
+  font-weight: 600;
+}
+.route-options fieldset {
+  border: 0;
+  padding: 16px 0 0;
+  margin: 0;
+}
+.route-options legend {
+  padding-top: 14px;
+  font-size: 12px;
+  color: #81718e;
+}
+.route-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.route-options input {
+  accent-color: #47216d;
+  width: 18px;
+  height: 18px;
+}
+.route-options label:has(input:disabled) {
+  color: #96879f;
+}
+.route-tabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.route-tabs button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+  text-align: left;
+  padding: 14px 16px;
+}
+.route-tabs button strong {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  font-size: 23px;
+}
+.route-tabs button small {
+  font-size: 11px;
+  color: #81718e;
+}
+.place-details {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 800;
+  width: min(300px, calc(100% - 96px));
+  padding: 24px;
+  padding-top: 40px;
+  background: white;
+  box-shadow: 0 6px 24px #30203e22;
+  flex-direction: column;
+}
+.place-details strong {
+  font-size: 28px;
+}
+.place-details p {
+  font-size: 15px;
+}
+.place-details .place-actions {
+  flex-direction: row;
+  justify-content: flex-start;
+  margin-top: 12px;
+}
+.place-details .place-actions button {
+  font-size: 13px;
+  padding: 10px 20px;
+}
+.place-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  border: 0;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  background: #f5f2fa;
+  color: #47216d;
+  font-size: 24px;
+  cursor: pointer;
+}
+@media (max-width: 800px) {
+  .place-details {
+    top: auto;
+    bottom: 32px;
+    left: 12px;
+    width: calc(100% - 92px);
+    padding: 14px;
+    padding-right: 40px;
+    margin: 0;
+    gap: 2px;
+  }
+  .place-details strong {
+    font-size: 20px;
+  }
+  .place-details .place-actions {
+    margin-top: 4px;
+  }
+}
+
+.route-directions > summary {
+  cursor: pointer;
+  padding: 16px 0;
+  color: #47216d;
+  font-size: 13px;
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+}

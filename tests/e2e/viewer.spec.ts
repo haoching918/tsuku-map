@@ -12,7 +12,6 @@ test.beforeEach(async ({ page }) => {
     page.getByRole("heading", { name: "TsukuMap", exact: true }),
   ).toBeVisible();
   await expect(page.getByTestId("route-time")).toHaveText("32秒");
-  await expect(page.getByRole("button", { name: "エレベーター経路", exact: true })).toBeDisabled();
 });
 test("departure and arrival autocomplete show selected places and update route", async ({
   page,
@@ -48,6 +47,7 @@ test("symmetric swap preserves time and reverses floor transitions", async ({
   await expect(page.getByTestId("route-time")).toHaveText("1分02秒");
   await page.getByRole("button", { name: /別の経路/ }).click();
   await expect(page.getByTestId("route-time")).toHaveText("1分16秒");
+  await page.getByText("経路の詳細", { exact: true }).click();
   await page
     .getByRole("button", { name: /エレベーターで2階から1階へ/ })
     .click();
@@ -172,7 +172,10 @@ test("map stairs advance consecutive floors and route steps highlight their loca
     await expect(map.locator(".selected-step-marker")).toHaveCount(1);
   }
   await expect(map.locator(".transition-marker")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "4階", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", { name: "4階", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByText("経路の詳細", { exact: true }).click();
   await page.locator(".steps li:not(.is-transition) button").first().click();
   await expect(
     page.getByRole("button", { name: "1階", exact: true }),
@@ -182,7 +185,10 @@ test("map stairs advance consecutive floors and route steps highlight their loca
   await expect(map.locator(".selected-step-label")).toHaveCount(0);
   await choose(page, "目的地", "3A201");
   await expect(map.locator(".selected-step-marker")).toHaveCount(0);
-  await page.getByRole("button", { name: "エレベーター経路", exact: true }).click();
+  await page.getByText("経路オプション", { exact: true }).click();
+  await page
+    .getByRole("radio", { name: "エレベーター経路", exact: true })
+    .check();
   await expect(page.getByTestId("route-time")).toHaveText("1分16秒");
   const elevator = map.locator(
     '.transition-marker[title*="エレベーターで2階へ移動"]',
@@ -192,4 +198,35 @@ test("map stairs advance consecutive floors and route steps highlight their loca
   await expect(
     page.getByRole("button", { name: "2階", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("route options explain missing results and place details are separate and closable", async ({
+  page,
+}) => {
+  await choose(page, "目的地", "3A302");
+  await page.getByText("経路オプション", { exact: true }).click();
+  await expect(
+    page.getByRole("radio", { name: "エレベーター経路", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByText("階段を使わないエレベーター経路は提供結果にありません。", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "1階", exact: true }).click();
+  const label = page
+    .locator(".leaflet-tooltip.room-label")
+    .filter({ hasText: /^3A110$/ });
+  await label.scrollIntoViewIfNeeded();
+  const box = await label.boundingBox();
+  if (!box) throw new Error("Room label missing");
+  await page.mouse.click(box.x - 10, box.y + box.height / 2);
+  const detail = page.getByRole("region", { name: "場所の詳細" });
+  await expect(detail).toBeVisible();
+  await expect(detail).toContainText("3A110");
+  await expect(
+    page.locator(".sidebar").getByTestId("selected-place"),
+  ).toHaveCount(0);
+  await detail.getByRole("button", { name: "場所の詳細を閉じる" }).click();
+  await expect(detail).toHaveCount(0);
 });
