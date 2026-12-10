@@ -63,6 +63,10 @@ function Viewer({ dataset }: { dataset: Dataset }) {
   );
   const choosePlace = (id: string) =>
     dispatch({ type: "place", id, floor: getFloor(id) });
+  const chooseStep = (id: string, floor?: Floor) => {
+    const step = dataset.steps.find((s) => s.id === id);
+    if (step) dispatch({ type: "step", id, floor: floor || step.toFloor });
+  };
   return (
     <>
       <Header />
@@ -202,8 +206,11 @@ function Viewer({ dataset }: { dataset: Dataset }) {
                 })
               }
               onStepSelect={(id) => {
-                const step = dataset.steps.find((s) => s.id === id);
-                if (step) dispatch({ type: "step", id, floor: step.toFloor });
+                chooseStep(id);
+                if (window.matchMedia("(max-width: 800px)").matches)
+                  document
+                    .querySelector(".map-area")
+                    ?.scrollIntoView({ block: "start" });
               }}
             />
             <DataNotice manifest={dataset.manifest} />
@@ -220,6 +227,7 @@ function Viewer({ dataset }: { dataset: Dataset }) {
             selectedPlaceId={state.selectedPlaceId}
             onPlaceSelect={choosePlace}
             stepId={state.selectedStepId}
+            onStepSelect={chooseStep}
           />
           <nav className="floor-control" aria-label="表示する階">
             <span>階を選択</span>

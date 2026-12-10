@@ -22,9 +22,9 @@ test("departure and arrival autocomplete show selected places and update route",
   await expect(
     page.getByRole("combobox", { name: "目的地", exact: true }),
   ).toHaveValue(/3A101/);
-  const origin=page.getByRole("combobox",{name:"出発地",exact:true});
+  const origin = page.getByRole("combobox", { name: "出発地", exact: true });
   await origin.click();
-  await expect(page.getByRole("option",{name:/^3A102 /})).toBeVisible();
+  await expect(page.getByRole("option", { name: /^3A102 / })).toBeVisible();
   await origin.press("Escape");
   await choose(page, "目的地", "３Ａ２０１");
   await expect(page.getByTestId("route-time")).toHaveText("1分02秒");
@@ -153,4 +153,45 @@ test("network and loading failures remain usable", async ({ page }) => {
     page.getByRole("heading", { name: "データを読み込めませんでした" }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "再読み込み" })).toBeVisible();
+});
+
+test("map stairs advance consecutive floors and route steps highlight their location", async ({
+  page,
+}) => {
+  await choose(page, "目的地", "3A410");
+  const map = page.getByRole("region", { name: "3A棟の地図" });
+  for (const floor of [2, 3, 4]) {
+    await map
+      .locator('.transition-marker[title*="' + floor + '階へ移動"]')
+      .first()
+      .click();
+    await expect(
+      page.getByRole("button", { name: floor + "階", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(map.locator(".selected-step-marker")).toHaveCount(1);
+  }
+  await map.locator('.transition-marker[title*="3階へ移動"]').first().click();
+  await expect(
+    page.getByRole("button", { name: "3階", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.locator(".steps li:not(.is-transition) button").first().click();
+  await expect(
+    page.getByRole("button", { name: "1階", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(map.locator(".selected-step-path")).toHaveCount(1);
+  await expect(map.locator(".selected-step-marker")).toHaveCount(1);
+  await expect(map.locator(".selected-step-label")).toContainText(
+    "選択した地点",
+  );
+  await choose(page, "目的地", "3A201");
+  await expect(map.locator(".selected-step-marker")).toHaveCount(0);
+  await page.getByRole("button", { name: /別の経路/ }).click();
+  const elevator = map.locator(
+    '.transition-marker[title*="エレベーターで2階へ移動"]',
+  );
+  await elevator.focus();
+  await elevator.press("Enter");
+  await expect(
+    page.getByRole("button", { name: "2階", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
 });

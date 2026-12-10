@@ -42,10 +42,12 @@ function ViewEffects({
   dataset,
   selectedPlaceId,
   stepId,
+  floor,
 }: {
   dataset: Dataset;
   selectedPlaceId: string | null;
   stepId: string | null;
+  floor: Floor;
 }) {
   const map = useMap();
   useEffect(() => {
@@ -63,11 +65,27 @@ function ViewEffects({
   }, [map, dataset, selectedPlaceId]);
   useEffect(() => {
     const step = dataset.steps.find((s) => s.id === stepId);
-    const p = [...dataset.places.features, ...dataset.nodes.features].find(
-      (f) => f.properties.id === step?.nodeId,
+    const segments = dataset.segments.features.filter((f) =>
+      step?.segmentIds.includes(f.properties.id),
     );
-    if (p) map.panTo(latlng(p.geometry.coordinates));
-  }, [map, dataset, stepId]);
+    const coordinates = segments.flatMap((f) => {
+      if (f.geometry.type === "LineString" && f.properties.fromFloor === floor)
+        return f.geometry.coordinates;
+      if (f.geometry.type === "Point") {
+        if (f.properties.toFloor === floor)
+          return f.properties.arrivalCoordinates
+            ? [f.properties.arrivalCoordinates]
+            : [];
+        if (f.properties.fromFloor === floor) return [f.geometry.coordinates];
+      }
+      return [];
+    });
+    if (coordinates.length > 1)
+      map.fitBounds(L.latLngBounds(coordinates.map(latlng)).pad(0.5), {
+        maxZoom: 21,
+      });
+    else if (coordinates.length) map.panTo(latlng(coordinates[0]));
+  }, [map, dataset, stepId, floor]);
   return null;
 }
 export default function CampusMap({
@@ -77,6 +95,7 @@ export default function CampusMap({
   selectedPlaceId,
   onPlaceSelect,
   stepId,
+  onStepSelect,
 }: {
   dataset: Dataset;
   floor: Floor;
@@ -84,6 +103,7 @@ export default function CampusMap({
   selectedPlaceId: string | null;
   onPlaceSelect: (id: string) => void;
   stepId: string | null;
+  onStepSelect: (id: string, floor?: Floor) => void;
 }) {
   const [tileError, setTileError] = useState(false);
   const [candidates, setCandidates] = useState<string[]>([]);
@@ -124,6 +144,40 @@ export default function CampusMap({
       f.properties.kind === "transition" &&
       (f.properties.fromFloor === floor || f.properties.toFloor === floor),
   );
+  // Prefer the outgoing transition when consecutive floors share a stairwell.
+  const transitionMarkers = new Map<string, (typeof transitions)[number]>();
+  for (const segment of transitions) {
+    const p = segment.properties;
+    const xy =
+      p.fromFloor === floor && segment.geometry.type === "Point"
+        ? segment.geometry.coordinates
+        : p.arrivalCoordinates;
+    if (!xy) continue;
+    const key = xy.join(",");
+    if (!transitionMarkers.has(key) || p.fromFloor === floor)
+      transitionMarkers.set(key, segment);
+  }
+  const selectedStep = dataset.steps.find(
+    (s) => s.id === stepId && route?.stepIds.includes(s.id),
+  );
+  const selectedSegments = {
+    ...active,
+    features: active.features.filter((f) =>
+      selectedStep?.segmentIds.includes(f.properties.id),
+    ),
+  };
+  const selectedSegment = dataset.segments.features.find((f) =>
+    selectedStep?.segmentIds.includes(f.properties.id),
+  );
+  const selectedCoordinates =
+    selectedSegment?.properties.toFloor === floor
+      ? selectedSegment.geometry.type === "LineString"
+        ? selectedSegment.geometry.coordinates.at(-1)
+        : selectedSegment.properties.arrivalCoordinates
+      : selectedSegment?.properties.fromFloor === floor &&
+          selectedSegment.geometry.type === "Point"
+        ? selectedSegment.geometry.coordinates
+        : undefined;
   const places = dataset.places.features.filter(
     (f) => f.properties.floorId === floor,
   );
@@ -156,6 +210,7 @@ export default function CampusMap({
           dataset={dataset}
           selectedPlaceId={selectedPlaceId}
           stepId={stepId}
+          floor={floor}
         />
         <Pane name="room-polygons" style={{ zIndex: 410 }}>
           <GeoJSON
@@ -206,6 +261,38 @@ export default function CampusMap({
             }}
           />
         </Pane>
+        <Pane name="selected-step" style={{ zIndex: 440 }}>
+          <GeoJSON
+            key={"selected-" + stepId + "-" + floor}
+            data={selectedSegments}
+            interactive={false}
+            style={{
+              color: "#d47c16",
+              weight: 8,
+              opacity: 1,
+              className: "selected-step-path",
+            }}
+          />
+        </Pane>
+        {selectedCoordinates && selectedStep && (
+          <Marker
+            position={latlng(selectedCoordinates)}
+            zIndexOffset={1000}
+            interactive={false}
+            title="選択した地点"
+            alt="選択した地点"
+            icon={L.divIcon({
+              className: "selected-step-marker",
+              html: "●",
+              iconSize: [24, 24],
+              iconAnchor: [12, 12],
+            })}
+          >
+            <Tooltip permanent direction="top" className="selected-step-label">
+              選択した地点 · {japaneseLabel(selectedStep.text)}
+            </Tooltip>
+          </Marker>
+        )}
         {places.map((f) => (
           <CircleMarker
             key={f.properties.id}
@@ -250,7 +337,7 @@ export default function CampusMap({
               </Tooltip>
             </CircleMarker>
           ))}
-        {transitions.map((f) => {
+        {[...transitionMarkers.values()].map((f) => {
           const p = f.properties;
           const xy =
             p.toFloor === floor
@@ -258,11 +345,41 @@ export default function CampusMap({
               : f.geometry.type === "Point"
                 ? f.geometry.coordinates
                 : undefined;
+          const targetFloor = p.fromFloor === floor ? p.toFloor : p.fromFloor;
+          const label =
+            "地図：" +
+            japaneseLabel(p.linkKind) +
+            "で" +
+            floorLabel(targetFloor) +
+            "へ移動";
           return xy ? (
             <Marker
               key={p.id + "-" + floor}
               position={latlng(xy)}
-              alt="階移動"
+              alt={label}
+              title={label}
+              eventHandlers={{
+                click: () => {
+                  const step = dataset.steps.find(
+                    (s) =>
+                      route?.stepIds.includes(s.id) &&
+                      s.segmentIds.includes(p.id),
+                  );
+                  if (step) onStepSelect(step.id, targetFloor);
+                },
+                keydown: (event) => {
+                  const key = (event.originalEvent as KeyboardEvent).key;
+                  if (key === "Enter" || key === " ") {
+                    L.DomEvent.preventDefault(event.originalEvent);
+                    const step = dataset.steps.find(
+                      (s) =>
+                        route?.stepIds.includes(s.id) &&
+                        s.segmentIds.includes(p.id),
+                    );
+                    if (step) onStepSelect(step.id, targetFloor);
+                  }
+                },
+              }}
               icon={L.divIcon({
                 className: "transition-marker",
                 html: "↕",
@@ -282,6 +399,7 @@ export default function CampusMap({
           return p ? (
             <Marker
               key={e.text + "-" + e.id}
+              interactive={false}
               position={latlng(p.geometry.coordinates)}
               alt={e.text === "A" ? "出発地" : "目的地"}
               icon={L.divIcon({
