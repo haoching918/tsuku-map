@@ -160,7 +160,7 @@ test("map stairs advance consecutive floors and route steps highlight their loca
   page,
 }) => {
   await choose(page, "目的地", "3A410");
-  const map = page.getByRole("region", { name: "3A棟の地図" });
+  const map = page.getByRole("region", { name: "第三エリアの地図" });
   for (const floor of [2, 3, 4]) {
     await map
       .locator('.transition-marker[title*="' + floor + '階へ移動"]')
@@ -229,4 +229,23 @@ test("route options explain missing results and place details are separate and c
   ).toHaveCount(0);
   await detail.getByRole("button", { name: "場所の詳細を閉じる" }).click();
   await expect(detail).toHaveCount(0);
+});
+
+test("3A and 3B connect across the third-floor passage in both directions", async ({
+  page,
+}) => {
+  await choose(page, "出発地", "3A301");
+  await choose(page, "目的地", "3B302");
+  await page.getByText("経路の詳細", { exact: true }).click();
+  await expect(page.locator(".steps")).toContainText("棟間連絡通路");
+  await expect(page.locator(".steps li").last()).toContainText("3B302");
+  const time = await page.getByTestId("route-time").innerText();
+  await page
+    .getByRole("button", { name: "出発地と目的地を入れ替える" })
+    .click();
+  await expect(page.getByTestId("route-time")).toHaveText(time);
+  await expect(page.locator(".steps li").last()).toContainText("3A301");
+  await expect(
+    page.locator(".leaflet-active-route-pane path").first(),
+  ).toBeVisible();
 });

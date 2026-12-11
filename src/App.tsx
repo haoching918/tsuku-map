@@ -1,3 +1,4 @@
+import { buildCampusNetwork, routeCampus } from "./routes/campusNetwork";
 import { useEffect, useMemo, useReducer, useState } from "react";
 import type { Dataset, Floor } from "./data/types";
 import { loadDataset } from "./data/loadDataset";
@@ -35,16 +36,56 @@ function Header() {
       </a>
       <div className="header-meta">
         <span className="research-badge">研究用プロトタイプ</span>
-        <span className="header-location">筑波大学 第3エリア · 3A棟</span>
+        <span className="header-location">筑波大学 第三エリア</span>
       </div>
     </header>
   );
 }
-function Viewer({ dataset }: { dataset: Dataset }) {
-  const [state, dispatch] = useReducer(appReducer, initialState);
+function Viewer({ dataset: base }: { dataset: Dataset }) {
+  const network = useMemo(() => buildCampusNetwork(base), [base]);
+  const [state, dispatch] = useReducer(appReducer, initialState, (defaults) => {
+    const query = new URLSearchParams(window.location.search);
+    const endpoints = network.dataset.places.features;
+    const find = (key: string) =>
+      endpoints.find((f) => f.properties.id === query.get(key))?.properties;
+    const from = find("from"),
+      to = find("to");
+    return {
+      ...defaults,
+      originId: from?.id ?? defaults.originId,
+      destinationId: to?.id ?? defaults.destinationId,
+      selectedFloor: from?.floorId ?? defaults.selectedFloor,
+    };
+  });
   const [expanded, setExpanded] = useState(true);
-  const catalog = useMemo(() => buildRouteCatalog(dataset), [dataset]);
-  const lookup = getRouteOptions(catalog, state.originId, state.destinationId);
+  const catalog = useMemo(() => buildRouteCatalog(network.dataset), [network]);
+  const calculated = useMemo(
+    () =>
+      [state.originId, state.destinationId].some(
+        (id) => network.points.get(id)?.properties.buildingId !== "3A",
+      )
+        ? routeCampus(network, state.originId, state.destinationId)
+        : undefined,
+    [network, state.originId, state.destinationId],
+  );
+  const dataset = useMemo(
+    () =>
+      calculated
+        ? {
+            ...network.dataset,
+            routes: [calculated.route],
+            steps: calculated.steps,
+            segments: {
+              type: "FeatureCollection" as const,
+              features: calculated.segments,
+            },
+          }
+        : network.dataset,
+    [network, calculated],
+  );
+  const lookup = calculated
+    ? { status: "available" as const, routes: [calculated.route] }
+    : getRouteOptions(catalog, state.originId, state.destinationId);
   const selected =
     lookup.status === "available"
       ? lookup.routes.find((r) => r.rank === state.selectedRank) ||
@@ -156,7 +197,7 @@ function Viewer({ dataset }: { dataset: Dataset }) {
             </footer>
           </div>
         </aside>
-        <section className="map-area" aria-label="3A棟の地図">
+        <section className="map-area" aria-label="第三エリアの地図">
           {selectedPlace && (
             <section
               className="selected-place place-details"
@@ -232,7 +273,7 @@ function Viewer({ dataset }: { dataset: Dataset }) {
               <button
                 key={f}
                 aria-label={floorLabel(f)}
-                title={f === "5F" ? "5階（北側の一部のみ）" : floorLabel(f)}
+                title={f === "5F" ? "5階（3A・3L棟）" : floorLabel(f)}
                 aria-pressed={state.selectedFloor === f}
                 onClick={() => dispatch({ type: "floor", floor: f })}
               >
@@ -243,10 +284,10 @@ function Viewer({ dataset }: { dataset: Dataset }) {
           </nav>
           <div className="coverage-note">
             <span className="status-dot" />
-            3A棟の収録範囲 ·{" "}
+            第三エリアの収録範囲 ·{" "}
             {state.selectedFloor === "5F"
-              ? "5階は北側の一部を収録"
-              : "46地点 / 1〜5階"}
+              ? "5階は3A・3L棟を収録"
+              : `${dataset.places.features.length}地点 / 1〜5階`}
             <span>研究用・暫定版</span>
           </div>
         </section>
@@ -290,7 +331,7 @@ export default function App() {
         <main className="loading-screen">
           <span className="loading-orbit" />
           <span className="eyebrow">地図を準備しています</span>
-          <h2>3A棟の経路データを読み込んでいます</h2>
+          <h2>第三エリアの経路データを読み込んでいます</h2>
           <p>地点・経路・階の整合性を確認しています。</p>
         </main>
       </>
