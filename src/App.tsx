@@ -1,6 +1,6 @@
 import { buildCampusNetwork, routeCampus } from "./routes/campusNetwork";
 import { useEffect, useMemo, useReducer, useState } from "react";
-import type { Dataset, Floor } from "./data/types";
+import type { Floor } from "./data/types";
 import { loadDataset } from "./data/loadDataset";
 import { buildRouteCatalog, getRouteOptions } from "./routes/catalog";
 import { appReducer, initialState } from "./state/appState";
@@ -41,8 +41,11 @@ function Header() {
     </header>
   );
 }
-function Viewer({ dataset: base }: { dataset: Dataset }) {
-  const network = useMemo(() => buildCampusNetwork(base), [base]);
+function Viewer({
+  network,
+}: {
+  network: ReturnType<typeof buildCampusNetwork>;
+}) {
   const [state, dispatch] = useReducer(appReducer, initialState, (defaults) => {
     const query = new URLSearchParams(window.location.search);
     const endpoints = network.dataset.places.features;
@@ -265,6 +268,9 @@ function Viewer({ dataset: base }: { dataset: Dataset }) {
             selectedPlaceId={state.selectedPlaceId}
             onPlaceSelect={choosePlace}
             stepId={state.selectedStepId}
+            entrances={network.entrances}
+            landings={network.landings}
+            onFloorChange={(floor) => dispatch({ type: "landing", floor })}
             onStepSelect={chooseStep}
           />
           <nav className="floor-control" aria-label="表示する階">
@@ -296,11 +302,23 @@ function Viewer({ dataset: base }: { dataset: Dataset }) {
   );
 }
 export default function App() {
-  const [dataset, setDataset] = useState<Dataset | null>(null);
+  const [dataset, setDataset] = useState<ReturnType<
+    typeof buildCampusNetwork
+  > | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
-    loadDataset(import.meta.env.BASE_URL + "data/3a/")
+    Promise.all([
+      loadDataset(import.meta.env.BASE_URL + "data/3a/"),
+      fetch(import.meta.env.BASE_URL + "data/bus-stops/network.json").then(
+        (response) => {
+          if (!response.ok)
+            throw new Error("バス停データを読み込めませんでした");
+          return response.json();
+        },
+      ),
+    ])
+      .then(([base, bus]) => buildCampusNetwork(base, bus))
       .then((d) => {
         if (active) setDataset(d);
       })
@@ -336,5 +354,5 @@ export default function App() {
         </main>
       </>
     );
-  return <Viewer dataset={dataset} />;
+  return <Viewer network={dataset} />;
 }

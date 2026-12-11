@@ -17,7 +17,7 @@ export const initialState: AppState = {
 };
 export type AppAction =
   | { type: "clear-place" }
-  | { type: "floor"; floor: Floor }
+  | { type: "floor" | "landing"; floor: Floor }
   | { type: "origin" | "destination"; id: string; floor: Floor }
   | { type: "swap"; floor: Floor }
   | { type: "rank"; rank: number; floor: Floor }
@@ -27,6 +27,8 @@ export function appReducer(state: AppState, action: AppAction): AppState {
   switch (action.type) {
     case "clear-place":
       return { ...state, selectedPlaceId: null };
+    case "landing":
+      return { ...state, selectedFloor: action.floor, selectedStepId: null, selectedPlaceId: null };
     case "floor":
       return { ...state, selectedFloor: action.floor };
     case "origin":

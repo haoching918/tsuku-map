@@ -3,6 +3,7 @@ import areaNetwork from "../data/third-area/network.json";
 import rawNetwork from "../data/3b/network.json";
 import type {
   Dataset,
+  Floor,
   Layer,
   Places,
   Route,
@@ -24,7 +25,7 @@ interface Hop {
   edge: Edge;
   reverse: boolean;
 }
-type Extension = {
+export type Extension = {
   places: Places["features"];
   nodes: Places["features"];
   rooms: Layer["features"];
@@ -32,16 +33,18 @@ type Extension = {
   vertical: Edge[];
 };
 
-const additions = [rawNetwork, areaNetwork] as unknown as Extension[];
-const extension = {
-  places: additions.flatMap((n) => n.places),
-  nodes: additions.flatMap((n) => n.nodes),
-  rooms: additions.flatMap((n) => n.rooms),
-  edges: additions.flatMap((n) => n.edges),
-  vertical: additions.flatMap((n) => n.vertical),
-};
-
-export function buildCampusNetwork(base: Dataset) {
+export function buildCampusNetwork(
+  base: Dataset,
+  bus: Extension & { entrances?: Places["features"] },
+) {
+  const additions = [rawNetwork, areaNetwork, bus] as unknown as Extension[];
+  const extension = {
+    places: additions.flatMap((n) => n.places),
+    nodes: additions.flatMap((n) => n.nodes),
+    rooms: additions.flatMap((n) => n.rooms),
+    edges: additions.flatMap((n) => n.edges),
+    vertical: additions.flatMap((n) => n.vertical),
+  };
   const append = <T>(
     layer: { type: "FeatureCollection"; features: T[] },
     rows: T[],
@@ -70,13 +73,31 @@ export function buildCampusNetwork(base: Dataset) {
     graph.get(fromId)!.push({ to: toId, edge: e, reverse: false });
     graph.get(toId)!.push({ to: fromId, edge: e, reverse: true });
   }
-  return { dataset, graph, points };
+  const landings = new Map<string, { floor: Floor; coordinates: number[] }[]>();
+  for (const e of extension.vertical) {
+    const { fromId, toId } = e.properties;
+    for (const [a, b] of [
+      [fromId, toId],
+      [toId, fromId],
+    ]) {
+      const target = points.get(b)!;
+      landings.set(a, [
+        ...(landings.get(a) ?? []),
+        {
+          floor: target.properties.floorId,
+          coordinates: target.geometry.coordinates,
+        },
+      ]);
+    }
+  }
+  return { dataset, graph, points, landings, entrances: bus.entrances ?? [] };
 }
 
 function shortestPath(
   graph: Map<string, Hop[]>,
   origin: string,
   destination: string,
+  seconds: (edge: EdgeProps) => number,
 ) {
   const pending = new Set(graph.keys());
   const distance = new Map([[origin, 0]]);
@@ -94,7 +115,7 @@ function shortestPath(
     if (!current || current === destination) break;
     pending.delete(current);
     for (const hop of graph.get(current)!) {
-      const cost = best + hop.edge.properties.sourceTimeSeconds;
+      const cost = best + seconds(hop.edge.properties);
       if (pending.has(hop.to) && cost < (distance.get(hop.to) ?? Infinity)) {
         distance.set(hop.to, cost);
         previous.set(hop.to, { from: current, hop });
@@ -116,7 +137,13 @@ export function routeCampus(
   origin: string,
   destination: string,
 ) {
-  const path = shortestPath(network.graph, origin, destination);
+  const busTrip = [origin, destination].some(
+    (id) => network.points.get(id)?.properties.kind === "バス停",
+  );
+  // The 12/11 analysis computes horizontal costs before rounding the trip total.
+  const seconds = (edge: EdgeProps) =>
+    busTrip && edge.lengthM > 0 ? edge.lengthM / 1.2 : edge.sourceTimeSeconds;
+  const path = shortestPath(network.graph, origin, destination, seconds);
   if (!path.length) return;
   const route: Route = {
     id: "campus/" + origin + "/" + destination,
@@ -192,7 +219,7 @@ export function routeCampus(
     route.pathIds.push(hop.to);
     route.segmentIds.push(id);
     route.stepIds.push(stepId);
-    route.sourceTimeSeconds += p.sourceTimeSeconds;
+    route.sourceTimeSeconds += seconds(p);
     route.sourceLengthM += p.lengthM;
     if (vertical) {
       route.floorChanges++;
