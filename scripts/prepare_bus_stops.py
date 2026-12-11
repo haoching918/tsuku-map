@@ -1,4 +1,4 @@
-"""Export December 11 outdoor links used between the stops and the five 3A doors."""
+"""Export December 11 outdoor links between stops, entrances and outdoor destinations."""
 import csv
 import heapq
 import json
@@ -16,6 +16,12 @@ nodes = {n["id"]: n for n in graph["nodes"]}
 doors = {f"3A_1F_E0{i}" for i in range(1, 6)}
 stops = {k for k, n in nodes.items() if n["kind"] == "バス停"}
 assert len(stops) == 2
+
+aliases = {
+    "3L_追加E01": "3L-S", "3K_追加E02": "3K-S", "第3体育館_追加E01": "GYM3-S",
+    "工学系学系M_追加E01": "M-E", "O529": "E-OUT", "PARK_水色01_snap": "F-OUT",
+}
+terminals = doors | stops | set(aliases)
 
 # Local affine registration against the identical 3A points in both releases.
 # The release's projected coordinates are metres; public GeoJSON is longitude/latitude.
@@ -42,7 +48,7 @@ for k, pos in base.items():
 adj = defaultdict(list)
 edges = {}
 for e in graph["edges"]:
-    if e["floor"] == "屋外" or e["kind"] == "扉（屋内外）":
+    if e["kind"] in {"屋外歩道", "屋外車道", "接続点", "出入口接続", "扉（屋内外）"}:
         a_id, b_id = e["a"], e["b"]
         key = tuple(sorted([a_id, b_id]))
         edges[key] = e
@@ -50,7 +56,7 @@ for e in graph["edges"]:
         adj[b_id].append((a_id, e["sec"]))
 
 used = set()
-for stop in sorted(stops):
+for stop in sorted(terminals):
     costs, previous, queue = {stop: 0}, {}, [(0, stop)]
     while queue:
         cost, here = heapq.heappop(queue)
@@ -61,7 +67,7 @@ for stop in sorted(stops):
             if total < costs.get(there, math.inf):
                 costs[there], previous[there] = total, here
                 heapq.heappush(queue, (total, there))
-    for target in doors | stops:
+    for target in terminals:
         while target != stop:
             parent = previous[target]
             used.add(tuple(sorted([parent, target])))
@@ -76,7 +82,7 @@ with shapefile.Reader(str(SOURCE / "area_edges.shp"), encoding="cp932") as reade
 
 
 def uid(k):
-    return k if k in doors | stops else "1211/" + k
+    return k if k in doors | stops else aliases.get(k, "1211/" + k)
 
 
 def feature(shape, coords, **properties):
@@ -84,6 +90,7 @@ def feature(shape, coords, **properties):
 
 
 out = dict(places=[], nodes=[], edges=[], vertical=[], rooms=[])
+out["portals"] = {uid(k): coordinates(nodes[k]["x"], nodes[k]["y"]) for k in aliases}
 # Display the handoff's doorway inventory separately from the routable graph.
 # Some doors have no network connection, and nearby plan points may differ.
 out["entrances"] = []
@@ -94,7 +101,7 @@ with (SOURCE / "area_points_xy.csv").open(encoding="utf-8-sig") as stream:
                 id=r["ID"], name=r["NAME"], floorId="1F", kind="出入口",
                 status="12月11日版・屋外側" + ("（経路未接続）" if r["REACH"]=="NG" else "")))
 
-for k in sorted({k for pair in used for k in pair} - doors):
+for k in sorted({k for pair in used for k in pair} - doors - set(aliases)):
     n = nodes[k]
     row = feature("Point", coordinates(n["x"], n["y"]), id=uid(k), floorId="1F",
                   buildingId="屋外", kind=n["kind"], name=n["name"] or "屋外通路",
@@ -107,6 +114,8 @@ for key in sorted(used):
     origin = (first["x"], first["y"])
     if math.dist(origin, pts[0]) > math.dist(origin, pts[-1]):
         pts = pts[::-1]
+    for pt, n in [(pts[0], first), (pts[-1], last)]:
+        assert math.dist(pt, (n["x"], n["y"])) < 0.2, (key, pt, n)
     coords = [coordinates(x, y) for x, y in pts]
     for index, n in [(0, first), (-1, last)]:
         coords[index] = base.get(n["id"], coordinates(n["x"], n["y"]))

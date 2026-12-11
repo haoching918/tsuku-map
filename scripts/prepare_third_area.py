@@ -30,19 +30,12 @@ def xy(uid):
     return points[uid]["geometry"]["coordinates"]
 
 
-# Register overview to the north and east 3A doors. These are also identifiable
-# on p. 32. The L and K plans are detached insets; anchor them independently.
-north, east = xy("3A_1F_E01"), xy("3A_1F_E05")
-overview_angle = math.atan2((east[1]-north[1])*110970,(east[0]-north[0])*90030) + math.atan2(171,60)
-
-
-def overview(x,y):
-    return offset(north,x-651,y-679,2.78,overview_angle)
-
+# The detached floor plans share an entrance with the December 11 sidewalk graph.
+portals = json.loads((ROOT / "public/data/bus-stops/network.json").read_text())["portals"]
 
 inset = {
-    "3L": (overview(457,462), [(170,535),(196,527),(238,633),(222,769),(692,618)]),
-    "3K": (overview(665,447), [(515,310),(553,323),(588,299),(433,281)]),
+    "3L": (portals["3L-S"], [(170,535),(196,527),(238,633),(222,769),(692,618)]),
+    "3K": (portals["3K-S"], [(515,310),(553,323),(588,299),(433,281)]),
 }
 
 
@@ -52,9 +45,7 @@ def coords(b,f,x,y):
         cx, cy = controls[f-1]
         return offset(origin,x-cx,y-cy,5.3)
     if b == "体育館":
-        return offset(overview(559,416), x-334, y-551, 14.2)
-    if b == "屋外":
-        return overview(x,y)
+        return offset(portals["GYM3-S"], x-334, y-551, 14.2)
     room, cx, cy = anchors[f]
     return offset(polys[room][0],x-cx,y-cy,5.3)
 
@@ -236,45 +227,15 @@ corner=put("3B",1,"3B_east_turn","3B棟 エントランス",534,407)
 edge("3B_1F_h223",corner)
 edge(corner,be)
 
-# On the overview, follow perimeter walks and open approaches around the
-# building footprints and bicycle parking. Do not infer indoor room layouts
-# for the contextual buildings that have only an overview symbol.
-def outdoor(uid,name,x,y,place=False):
-    return put("屋外",1,uid,name,x,y,"屋外",place,31)
-
-
-def chain(*ids):
-    for a,b in zip(ids,ids[1:]):
-        edge(a,b,"屋外",31)
-
-m=outdoor("M-E","M棟 東出入口前",408,447,True)
-e=outdoor("E-OUT","工学系E棟 南東側屋外通路",487,878,True)
-fwest=outdoor("F-OUT","工学系F棟 北側屋外通路",360,644,True)
-p1=outdoor("area_ne","3B棟 北東通路",704,480)
-p2=outdoor("area_k","3K棟 南側通路",665,472)
-p3=outdoor("area_gym","第3体育館 南側通路",559,471)
-p4=outdoor("area_gym_w","第3体育館 南西側通路",500,471)
-p5=outdoor("area_l","3L棟 南東側通路",487,471)
-p6=outdoor("area_l_gate","3L棟 南側通路",457,460)
-chain(be,p1,p2,ke)
-chain(p2,p3,p4,p5,p6,le)
-chain(lw,m)
-# West and south perimeter paths are explicitly drawn on p. 31.
-nw=outdoor("area_nw","北側通路 西端",293,244)
-nt=outdoor("area_n","北側通路",493,252)
-w=outdoor("area_w","西側通路",281,644)
-sw=outdoor("area_sw","南西側通路",271,918)
-se=outdoor("area_se","3C棟 南側通路",487,924)
-sa=outdoor("area_sa","3A棟 西側通路",616,929)
-chain(p5,nt,nw,w,sw,se,sa,"3A_1F_E04")
-chain(w,fwest)
-chain(se,e)
+for uid, name in [("M-E", "M棟 東出入口前"), ("E-OUT", "工学系E棟 南東側屋外通路"),
+                  ("F-OUT", "工学系F棟付近 駐輪場側歩道")]:
+    props = dict(id=uid, name=name, buildingId="屋外", floorId="1F", kind="屋外",
+                 source="解析_第三エリア_1211", sourceConfidence="mid")
+    points[uid] = feature("Point", portals[uid], props)
+    out["places"].append(points[uid])
 
 # Gym entrance, lobby, changing rooms and south court from printed p. 36.
 gym=put("体育館",1,"GYM3-S","第3体育館 南出入口",334,551,"出入口",True)
-gymwest=outdoor("gym_bike_w","体育館前 駐輪場西側",504,458)
-gymnorth=outdoor("gym_bike_n","体育館前 通路",504,415)
-chain(p4,gymwest,gymnorth,gym)
 lobby=put("体育館",1,"GYM3-LOBBY","第3体育館 エントランスホール",334,512,"ホール",True)
 edge(gym,lobby)
 for uid,name,x,y in [("COURT","競技場",334,479),("W","女子更衣室",310,525),("M","男子更衣室",358,525),
