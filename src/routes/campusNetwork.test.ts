@@ -5,12 +5,15 @@ import { buildCampusNetwork, routeCampus } from "./campusNetwork";
 
 const layer = (name: string) =>
   JSON.parse(readFileSync(`public/data/3a/${name}.geojson`, "utf8"));
-const network = buildCampusNetwork({
-  places: layer("places"),
-  nodes: layer("nodes"),
-  rooms: layer("rooms"),
-  edges: layer("edges"),
-} as Dataset);
+const network = buildCampusNetwork(
+  {
+    places: layer("places"),
+    nodes: layer("nodes"),
+    rooms: layer("rooms"),
+    edges: layer("edges"),
+  } as Dataset,
+  JSON.parse(readFileSync("public/data/bus-stops/network.json", "utf8")),
+);
 
 it("routes every mapped 3A/3B pair in both directions with equal cost", () => {
   const ids = network.dataset.places.features.map((f) => f.properties.id);
@@ -61,7 +64,7 @@ it("connects every Third Area destination to the same bidirectional graph", () =
     }
   }
   expect(seen.size).toBe(network.points.size);
-  expect(network.dataset.places.features).toHaveLength(283);
+  expect(network.dataset.places.features).toHaveLength(285);
 });
 
 it.each([
@@ -78,4 +81,40 @@ it.each([
     true,
   );
   expect(result.steps).toHaveLength(result.route.pathIds.length - 1);
+});
+
+it.each([
+  ["BUS_第三エリア前_1", 202, 242.4],
+  ["BUS_第三エリア前_2", 305, 365.9],
+] as const)(
+  "reproduces the teammate's walking result for %s",
+  (stop, seconds, metres) => {
+    for (const [a, b] of [
+      ["3A102", stop],
+      [stop, "3A102"],
+    ]) {
+      const result = routeCampus(network, a, b)!;
+      expect(Math.round(result.route.sourceTimeSeconds)).toBe(seconds);
+      expect(Math.abs(result.route.sourceLengthM - metres)).toBeLessThan(1);
+    }
+  },
+);
+
+it("offers each connected elevator and stair landing in both directions", () => {
+  for (const [id, targets] of network.landings) {
+    const start = network.points.get(id)!;
+    expect(["階段", "エレベーター"]).toContain(start.properties.kind);
+    for (const t of targets) {
+      expect(
+        Math.abs(parseInt(t.floor) - parseInt(start.properties.floorId)),
+      ).toBe(1);
+      const hop = network.graph
+        .get(id)!
+        .find((h) => network.points.get(h.to)?.properties.floorId === t.floor)!;
+      expect(network.landings.get(hop.to)).toContainEqual({
+        floor: start.properties.floorId,
+        coordinates: start.geometry.coordinates,
+      });
+    }
+  }
 });
