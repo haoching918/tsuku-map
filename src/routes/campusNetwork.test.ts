@@ -118,3 +118,15 @@ it("offers each connected elevator and stair landing in both directions", () => 
     }
   }
 });
+
+it("uses the GIS ground network between 3B, 3L and the gym", () => {
+  for (const old of ["area_ne", "area_k", "area_nw", "gym_bike_w"]) {
+    expect(network.points.has(old)).toBe(false);
+  }
+  for (const destination of ["3L-S", "GYM3-S"]) {
+    const result = routeCampus(network, "3B107", destination)!;
+    expect(result.route.pathIds.some((id) => id.startsWith("1211/"))).toBe(true);
+    expect(result.segments.some((s) => s.geometry.type === "LineString" && s.geometry.coordinates.length > 2)).toBe(true);
+    expect(result.route.pathIds.at(-1)).toBe(destination);
+  }
+});
