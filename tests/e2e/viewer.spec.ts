@@ -249,3 +249,28 @@ test("3A and 3B connect across the third-floor passage in both directions", asyn
     page.locator(".leaflet-active-route-pane path").first(),
   ).toBeVisible();
 });
+
+test("bus stops are selectable and mapped facilities change floors off-route", async ({
+  page,
+}) => {
+  await choose(page, "目的地", "BUS_第三エリア前_1");
+  await expect(page.getByTestId("route-time")).toHaveText("3分22秒");
+  const stop = page.locator(".bus-icon").filter({ visible: true }).first();
+  await stop.click();
+  await expect(page.getByTestId("selected-place")).toContainText("バス停");
+  for (const kind of ["エレベーター", "階段"]) {
+    await page
+      .locator('.floor-icon[title*="' + kind + '"]')
+      .first()
+      .click();
+    await page.getByRole("button", { name: "↑ 2階へ" }).click();
+    await expect(
+      page.getByRole("button", { name: "2階", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page
+      .locator('.floor-icon[title*="' + kind + '"]')
+      .first()
+      .click();
+    await page.getByRole("button", { name: "↓ 1階へ" }).click();
+  }
+});

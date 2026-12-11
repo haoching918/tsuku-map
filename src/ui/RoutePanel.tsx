@@ -63,7 +63,13 @@ export default function RoutePanel({
   const selectedSegments = new Set(selected.segmentIds);
   const outdoor = dataset.segments.features.some(
     (f) =>
-      selectedSegments.has(f.properties.id) && f.properties.linkKind === "屋外",
+      selectedSegments.has(f.properties.id) &&
+      f.properties.linkKind.startsWith("屋外"),
+  );
+  const roadway = dataset.segments.features.some(
+    (f) =>
+      selectedSegments.has(f.properties.id) &&
+      f.properties.linkKind === "屋外車道",
   );
   const wanted = new Set(selected.stepIds);
   const steps = dataset.steps.filter((s) => wanted.has(s.id));
@@ -170,6 +176,11 @@ export default function RoutePanel({
           <span>データ上の経路長</span>
         </div>
       </div>
+      {roadway && (
+        <p className="route-warning">
+          車道として登録された区間を含みます。横断できる場所は現地で確認してください。
+        </p>
+      )}
       {outdoor && <p className="route-warning">一部の屋外通路を含みます</p>}
       {endpointWarnings.map((message) => (
         <p key={message} className="route-warning">

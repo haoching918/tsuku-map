@@ -11,6 +11,7 @@ import {
   ZoomControl,
   AttributionControl,
 } from "react-leaflet";
+import Landmark, { landmarkIcon, type Landing } from "./Landmark";
 import L from "leaflet";
 import { floorLabel, japaneseLabel } from "../ui/labels";
 import type { Dataset, Floor, Route } from "../data/types";
@@ -98,6 +99,8 @@ function ViewEffects({
 }
 export default function CampusMap({
   dataset,
+  landings,
+  onFloorChange,
   floor,
   route,
   selectedPlaceId,
@@ -106,6 +109,8 @@ export default function CampusMap({
   onStepSelect,
 }: {
   dataset: Dataset;
+  landings: Map<string, Landing[]>;
+  onFloorChange: (floor: Floor) => void;
   floor: Floor;
   route: Route | undefined;
   selectedPlaceId: string | null;
@@ -298,32 +303,58 @@ export default function CampusMap({
             })}
           />
         )}
-        {places.map((f) => (
-          <CircleMarker
-            key={f.properties.id}
-            center={latlng(f.geometry.coordinates)}
-            radius={selectedPlaceId === f.properties.id ? 7 : 3.5}
-            pathOptions={{
-              color: "#ffffff",
-              weight: 2,
-              fillColor:
-                selectedPlaceId === f.properties.id ? "#47216d" : "#6a438c",
-              fillOpacity: 1,
-            }}
-            eventHandlers={{ click: () => onPlaceSelect(f.properties.id) }}
-          >
-            <Tooltip direction="right" permanent className="room-label">
-              {f.properties.id}
-            </Tooltip>
-          </CircleMarker>
-        ))}
+        {places
+          .filter((f) => f.properties.kind === "バス停")
+          .map((f) => (
+            <Landmark
+              key={f.properties.id}
+              point={f}
+              destinations={[]}
+              onFloorChange={onFloorChange}
+              onPlaceSelect={onPlaceSelect}
+            />
+          ))}
         {dataset.nodes.features
           .filter(
             (f) =>
               f.properties.floorId === floor &&
-              ["出入口", "階段", "エレベーター"].includes(
-                f.properties.kind || "",
-              ),
+              (f.properties.kind === "階段" ||
+                f.properties.kind === "エレベーター"),
+          )
+          .map((f) => (
+            <Landmark
+              key={f.properties.id}
+              point={f}
+              destinations={landings.get(f.properties.id) ?? []}
+              onFloorChange={onFloorChange}
+              onPlaceSelect={onPlaceSelect}
+            />
+          ))}
+        {places
+          .filter((f) => f.properties.kind !== "バス停")
+          .map((f) => (
+            <CircleMarker
+              key={f.properties.id}
+              center={latlng(f.geometry.coordinates)}
+              radius={selectedPlaceId === f.properties.id ? 7 : 3.5}
+              pathOptions={{
+                color: "#ffffff",
+                weight: 2,
+                fillColor:
+                  selectedPlaceId === f.properties.id ? "#47216d" : "#6a438c",
+                fillOpacity: 1,
+              }}
+              eventHandlers={{ click: () => onPlaceSelect(f.properties.id) }}
+            >
+              <Tooltip direction="right" permanent className="room-label">
+                {f.properties.id}
+              </Tooltip>
+            </CircleMarker>
+          ))}
+        {dataset.nodes.features
+          .filter(
+            (f) =>
+              f.properties.floorId === floor && f.properties.kind === "出入口",
           )
           .map((f) => (
             <CircleMarker
@@ -385,12 +416,11 @@ export default function CampusMap({
                   }
                 },
               }}
-              icon={L.divIcon({
-                className: "transition-marker",
-                html: "↕",
-                iconSize: [26, 26],
-                iconAnchor: [13, 13],
-              })}
+              zIndexOffset={700}
+              icon={landmarkIcon(
+                p.linkKind === "階段" ? "階段" : "エレベーター",
+                true,
+              )}
             >
               <Tooltip>
                 {japaneseLabel(p.linkKind)} {floorLabel(p.fromFloor)} →{" "}
