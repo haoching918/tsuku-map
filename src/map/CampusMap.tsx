@@ -11,7 +11,7 @@ import {
   ZoomControl,
   AttributionControl,
 } from "react-leaflet";
-import Landmark, { landmarkIcon, type Landing } from "./Landmark";
+import Landmark, { doorwayPath, landmarkIcon, type Landing } from "./Landmark";
 import L from "leaflet";
 import { floorLabel, japaneseLabel } from "../ui/labels";
 import type { Dataset, Floor, Route } from "../data/types";
@@ -99,6 +99,7 @@ function ViewEffects({
 }
 export default function CampusMap({
   dataset,
+  entrances,
   landings,
   onFloorChange,
   floor,
@@ -109,6 +110,7 @@ export default function CampusMap({
   onStepSelect,
 }: {
   dataset: Dataset;
+  entrances: Dataset["places"]["features"];
   landings: Map<string, Landing[]>;
   onFloorChange: (floor: Floor) => void;
   floor: Floor;
@@ -304,7 +306,7 @@ export default function CampusMap({
           />
         )}
         {places
-          .filter((f) => f.properties.kind === "バス停")
+          .filter((f) => ["バス停", "出入口"].includes(f.properties.kind ?? ""))
           .map((f) => (
             <Landmark
               key={f.properties.id}
@@ -331,7 +333,9 @@ export default function CampusMap({
             />
           ))}
         {places
-          .filter((f) => f.properties.kind !== "バス停")
+          .filter(
+            (f) => !["バス停", "出入口"].includes(f.properties.kind ?? ""),
+          )
           .map((f) => (
             <CircleMarker
               key={f.properties.id}
@@ -351,27 +355,20 @@ export default function CampusMap({
               </Tooltip>
             </CircleMarker>
           ))}
-        {dataset.nodes.features
+        {[...entrances, ...dataset.nodes.features]
           .filter(
             (f) =>
-              f.properties.floorId === floor && f.properties.kind === "出入口",
+              f.properties.floorId === floor &&
+              f.properties.kind === "出入口" &&
+              !f.properties.id.startsWith("1211/"), // exterior attachment for the same 3A doorway
           )
           .map((f) => (
-            <CircleMarker
+            <Landmark
               key={f.properties.id}
-              center={latlng(f.geometry.coordinates)}
-              radius={4}
-              pathOptions={{
-                color: "#6a438c",
-                weight: 1,
-                fillColor: "#ffffff",
-                fillOpacity: 1,
-              }}
-            >
-              <Tooltip>
-                {japaneseLabel(f.properties.name)} · {floorLabel(floor)}
-              </Tooltip>
-            </CircleMarker>
+              point={f}
+              destinations={[]}
+              onFloorChange={onFloorChange}
+            />
           ))}
         {[...transitionMarkers.values()].map((f) => {
           const p = f.properties;
@@ -453,6 +450,12 @@ export default function CampusMap({
         <small>{floorLabel(floor)} · 徒歩経路</small>
       </div>
       <div className="map-legend">
+        <span>
+          <svg className="door-key" aria-hidden="true" viewBox="0 0 24 24">
+            <path d={doorwayPath} />
+          </svg>
+          建物出入口
+        </span>
         <span>
           <i className="legend-route" />
           選択した経路

@@ -33,7 +33,10 @@ export type Extension = {
   vertical: Edge[];
 };
 
-export function buildCampusNetwork(base: Dataset, bus: Extension) {
+export function buildCampusNetwork(
+  base: Dataset,
+  bus: Extension & { entrances?: Places["features"] },
+) {
   const additions = [rawNetwork, areaNetwork, bus] as unknown as Extension[];
   const extension = {
     places: additions.flatMap((n) => n.places),
@@ -87,7 +90,7 @@ export function buildCampusNetwork(base: Dataset, bus: Extension) {
       ]);
     }
   }
-  return { dataset, graph, points, landings };
+  return { dataset, graph, points, landings, entrances: bus.entrances ?? [] };
 }
 
 function shortestPath(

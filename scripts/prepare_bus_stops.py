@@ -1,4 +1,5 @@
 """Export December 11 outdoor links used between the stops and the five 3A doors."""
+import csv
 import heapq
 import json
 import math
@@ -83,6 +84,16 @@ def feature(shape, coords, **properties):
 
 
 out = dict(places=[], nodes=[], edges=[], vertical=[], rooms=[])
+# Display the handoff's doorway inventory separately from the routable graph.
+# Some doors have no network connection, and nearby plan points may differ.
+out["entrances"] = []
+with (SOURCE / "area_points_xy.csv").open(encoding="utf-8-sig") as stream:
+    for r in csv.DictReader(stream):
+        if "出入口" in r["TYPE"]:
+            out["entrances"].append(feature("Point", coordinates(float(r["X"]), float(r["Y"])),
+                id=r["ID"], name=r["NAME"], floorId="1F", kind="出入口",
+                status="12月11日版・屋外側" + ("（経路未接続）" if r["REACH"]=="NG" else "")))
+
 for k in sorted({k for pair in used for k in pair} - doors):
     n = nodes[k]
     row = feature("Point", coordinates(n["x"], n["y"]), id=uid(k), floorId="1F",

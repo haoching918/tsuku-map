@@ -268,6 +268,7 @@ function Viewer({
             selectedPlaceId={state.selectedPlaceId}
             onPlaceSelect={choosePlace}
             stepId={state.selectedStepId}
+            entrances={network.entrances}
             landings={network.landings}
             onFloorChange={(floor) => dispatch({ type: "landing", floor })}
             onStepSelect={chooseStep}

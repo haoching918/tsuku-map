@@ -1328,3 +1328,6 @@ h1 {
 .landmark-icon.transition-marker { background: #633c88; outline: 2px solid #e9bd63; }
 .landing-actions { display: flex; gap: .4rem; margin-top: .5rem; }
 .landing-actions button { padding: .4rem .65rem; cursor: pointer; }
+
+.landmark-icon.door-icon { background: #225983; }
+.door-key { width: 16px; height: 16px; color: #225983; fill: none; stroke: currentColor; stroke-width: 2; }
