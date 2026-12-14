@@ -1,6 +1,4 @@
 import type { Feature, LineString } from "geojson";
-import areaNetwork from "../data/third-area/network.json";
-import rawNetwork from "../data/3b/network.json";
 import type {
   Dataset,
   Floor,
@@ -35,9 +33,10 @@ export type Extension = {
 
 export function buildCampusNetwork(
   base: Dataset,
+  indoor: Extension,
   bus: Extension & { entrances?: Places["features"] },
 ) {
-  const additions = [rawNetwork, areaNetwork, bus] as unknown as Extension[];
+  const additions = [indoor, bus];
   const extension = {
     places: additions.flatMap((n) => n.places),
     nodes: additions.flatMap((n) => n.nodes),

@@ -40,7 +40,7 @@ export default function RoutePanel({
         <p>
           {lookup.status === "reverse_not_supplied"
             ? "提供された方向の結果だけを表示します。出発地と目的地を入れ替えて確認できます。"
-            : "登録された第三エリアの地点を選んでください。"}
+            : "登録された第二・第三エリアの地点を選んでください。"}
         </p>
       </section>
     );

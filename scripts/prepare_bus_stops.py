@@ -18,6 +18,8 @@ aliases = {
     "3L_追加E01": "3L-S", "3K_追加E02": "3K-S", "第3体育館_追加E01": "GYM3-S",
     "工学系学系M_追加E01": "M-E", "O529": "E-OUT", "PARK_水色01_snap": "F-OUT",
 }
+# Shared first-floor entrances with matching IDs and WGS84 positions in the indoor export.
+doors.update({"2A_1F_E01", "2H_1F_E01", "3C_1F_E01", "3C_1F_E02", "3C_1F_E03"})
 terminals = doors | stops | set(aliases)
 
 # Use the supplied geographic coordinates throughout, including intermediate bends.
