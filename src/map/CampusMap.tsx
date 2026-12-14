@@ -446,7 +446,7 @@ export default function CampusMap({
       </MapContainer>
       <div className="map-stamp">
         <span className="eyebrow">筑波大学 第3エリア</span>
-        <strong>第三エリア</strong>
+        <strong>第二・第三エリア</strong>
         <small>{floorLabel(floor)} · 徒歩経路</small>
       </div>
       <div className="map-legend">

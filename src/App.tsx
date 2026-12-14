@@ -36,7 +36,7 @@ function Header() {
       </a>
       <div className="header-meta">
         <span className="research-badge">研究用プロトタイプ</span>
-        <span className="header-location">筑波大学 第三エリア</span>
+        <span className="header-location">筑波大学 第二・第三エリア</span>
       </div>
     </header>
   );
@@ -200,7 +200,7 @@ function Viewer({
             </footer>
           </div>
         </aside>
-        <section className="map-area" aria-label="第三エリアの地図">
+        <section className="map-area" aria-label="第二・第三エリアの地図">
           {selectedPlace && (
             <section
               className="selected-place place-details"
@@ -279,7 +279,7 @@ function Viewer({
               <button
                 key={f}
                 aria-label={floorLabel(f)}
-                title={f === "5F" ? "5階（3A・3L棟）" : floorLabel(f)}
+                title={f === "5F" ? "5階（2B・3A・3L棟）" : floorLabel(f)}
                 aria-pressed={state.selectedFloor === f}
                 onClick={() => dispatch({ type: "floor", floor: f })}
               >
@@ -290,9 +290,9 @@ function Viewer({
           </nav>
           <div className="coverage-note">
             <span className="status-dot" />
-            第三エリアの収録範囲 ·{" "}
+            第二・第三エリアの収録範囲 ·{" "}
             {state.selectedFloor === "5F"
-              ? "5階は3A・3L棟を収録"
+              ? "5階は2B・3A・3L棟を収録"
               : `${dataset.places.features.length}地点 / 1〜5階`}
             <span>研究用・暫定版</span>
           </div>
@@ -310,15 +310,15 @@ export default function App() {
     let active = true;
     Promise.all([
       loadDataset(import.meta.env.BASE_URL + "data/3a/"),
-      fetch(import.meta.env.BASE_URL + "data/bus-stops/network.json").then(
+      ...["campus", "bus-stops"].map((layer) => fetch(import.meta.env.BASE_URL + `data/${layer}/network.json`).then(
         (response) => {
           if (!response.ok)
-            throw new Error("バス停データを読み込めませんでした");
+            throw new Error("ネットワークを読み込めませんでした");
           return response.json();
         },
-      ),
+      )),
     ])
-      .then(([base, bus]) => buildCampusNetwork(base, bus))
+      .then(([base, indoor, bus]) => buildCampusNetwork(base, indoor, bus))
       .then((d) => {
         if (active) setDataset(d);
       })
@@ -349,7 +349,7 @@ export default function App() {
         <main className="loading-screen">
           <span className="loading-orbit" />
           <span className="eyebrow">地図を準備しています</span>
-          <h2>第三エリアの経路データを読み込んでいます</h2>
+          <h2>第二・第三エリアの経路データを読み込んでいます</h2>
           <p>地点・経路・階の整合性を確認しています。</p>
         </main>
       </>

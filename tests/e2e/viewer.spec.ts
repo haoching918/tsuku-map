@@ -160,7 +160,7 @@ test("map stairs advance consecutive floors and route steps highlight their loca
   page,
 }) => {
   await choose(page, "目的地", "3A410");
-  const map = page.getByRole("region", { name: "第三エリアの地図" });
+  const map = page.getByRole("region", { name: "第二・第三エリアの地図" });
   for (const floor of [2, 3, 4]) {
     await map
       .locator('.transition-marker[title*="' + floor + '階へ移動"]')
@@ -231,13 +231,13 @@ test("route options explain missing results and place details are separate and c
   await expect(detail).toHaveCount(0);
 });
 
-test("3A and 3B connect across the third-floor passage in both directions", async ({
+test("3A and 3B connect via the campus network in both directions", async ({
   page,
 }) => {
   await choose(page, "出発地", "3A301");
   await choose(page, "目的地", "3B302");
   await page.getByText("経路の詳細", { exact: true }).click();
-  await expect(page.locator(".steps")).toContainText("棟間連絡通路");
+  await expect(page.locator(".steps")).toContainText("渡り廊下");
   await expect(page.locator(".steps li").last()).toContainText("3B302");
   const time = await page.getByTestId("route-time").innerText();
   await page
