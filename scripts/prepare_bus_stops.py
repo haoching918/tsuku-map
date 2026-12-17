@@ -1,11 +1,11 @@
-"""Export the connected v2.0 outdoor walking network."""
+"""Export the December 17 final outdoor walking network."""
 import json
 import math
 from collections import defaultdict, deque
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "network-data/建物外ネットワーク解析_WGS84版_v2.0"
+SOURCE = ROOT / "network-data/建物外ネットワーク解析_WGS84版_v2.0/【Final】建物外1217_WGS84"
 graph = json.loads((SOURCE / "area_graph_wgs84.json").read_text())
 assert graph["epsg"] == 4326
 nodes = {n["id"]: n for n in graph["nodes"]}
@@ -13,13 +13,16 @@ doors = {f"3A_1F_E0{i}" for i in range(1, 6)}
 stops = {k for k, n in nodes.items() if n["kind"] == "バス停"}
 parking = {k for k, n in nodes.items() if n["kind"] == "駐輪場"}
 
+destination_doors = {"筑波大学附属中央図書館_追加E01": "中央図書館 出入口", "理科系_追加E01": "理科系棟 出入口"}
+destinations = stops | parking | destination_doors.keys()
+
 aliases = {
     "3L_追加E01": "3L-S", "3K_追加E02": "3K-S", "第3体育館_追加E01": "GYM3-S",
     "工学系学系M_追加E01": "M-E", "O837": "E-OUT", "PARK_水色01_snap": "F-OUT",
 }
 # Shared first-floor entrances with matching IDs and WGS84 positions in the indoor export.
 doors.update({"3L_1F_E01", "3L_1F_E02", "2A_1F_E01", "2H_1F_E01", "3C_1F_E01", "3C_1F_E02", "3C_1F_E03"})
-terminals = doors | stops | parking | set(aliases)
+terminals = doors | destinations | set(aliases)
 
 # Use the supplied geographic coordinates throughout, including intermediate bends.
 def position(node):
@@ -56,7 +59,7 @@ for row in json.loads((SOURCE / "area_edges.geojson").read_text())["features"]:
 
 
 def uid(k):
-    return k if k in doors | stops | parking else aliases.get(k, "outdoor/" + k)
+    return k if k in doors | destinations else aliases.get(k, "outdoor/" + k)
 
 
 def feature(shape, coords, **properties):
@@ -70,17 +73,17 @@ out["portals"] = {uid(k): position(nodes[k]) for k in aliases}
 out["entrances"] = []
 for row in json.loads((SOURCE / "area_points.geojson").read_text())["features"]:
     r = row["properties"]
-    if "出入口" in r["TYPE"]:
+    if "出入口" in r["TYPE"] and r["ID"] not in destination_doors:
         out["entrances"].append(feature("Point", row["geometry"]["coordinates"],
             id=r["ID"], name=r["NAME"], floorId="1F", kind="出入口",
-            status="v2.0・屋外側" + ("（経路未接続）" if r["REACH"]=="NG" else "")))
+            status="12月17日最終版・屋外側" + ("（経路未接続）" if r["REACH"]=="NG" else "")))
 
 for k in sorted({k for pair in used for k in pair} - doors - set(aliases)):
     n = nodes[k]
     row = feature("Point", position(n), id=uid(k), floorId="1F",
-                  buildingId="屋外", kind=n["kind"], name=n["name"] or "屋外通路",
+                  buildingId="屋外", kind=n["kind"], name=destination_doors.get(k) or n["name"] or "屋外通路",
                   sourceConfidence="mid")
-    out["places" if k in stops | parking else "nodes"].append(row)
+    out["places" if k in destinations else "nodes"].append(row)
 for key in sorted(used):
     e = edges[key]
     first, last = nodes[e["a"]], nodes[e["b"]]

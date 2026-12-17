@@ -24,12 +24,13 @@ it("connects every published point and preserves unique search IDs", () => {
     for (const hop of graph.get(id)!) seen.add(hop.to);
   }
   expect(seen.size).toBe(points.size);
-  expect(dataset.places.features).toHaveLength(490);
+  expect(dataset.places.features).toHaveLength(492);
 });
 
 it.each([
   ["3B101", "3A102"], ["3C402", "3D301"], ["3K404", "GYM3-COURT"],
   ["3L504", "3B101"], ["2A103", "BUS_第三エリア前_1"], ["2H101", "3A102"],
+  ["3A102", "筑波大学附属中央図書館_追加E01"], ["3A102", "理科系_追加E01"],
 ])("routes %s to %s in both directions", (a, b) => {
   const forward = routeCampus(network, a, b)!;
   const reverse = routeCampus(network, b, a)!;

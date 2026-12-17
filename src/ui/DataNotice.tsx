@@ -33,7 +33,7 @@ export default function DataNotice({ manifest }: { manifest: Manifest }) {
           <dd>{manifest.generatedAt}（現地確認日ではありません）</dd>
           <dt>出典</dt>
           <dd>
-            グループ提供の3Aネットワーク・経路表。第二・第三エリアの屋内GISと屋外WGS84ネットワーク v2.0。入口位置・連絡通路・距離は推定。
+            グループ提供の3Aネットワーク・経路表。第二・第三エリアの屋内GISと屋外WGS84ネットワーク（12月17日最終版）。入口位置・連絡通路・距離は推定。
           </dd>
         </dl>
       </details>
