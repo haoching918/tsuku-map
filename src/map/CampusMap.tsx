@@ -232,13 +232,12 @@ export default function CampusMap({
           <GeoJSON
             key={"rooms-" + floor}
             data={rooms}
-            style={(f) => ({
-              color: f?.properties.boundaryCheck ? "#af7c3b" : "#b5abc3",
+            style={{
+              color: "#b5abc3",
               weight: 1.2,
-              fillColor: f?.properties.boundaryCheck ? "#fff0d8" : "#f5f2fa",
+              fillColor: "#f5f2fa",
               fillOpacity: 0.83,
-              dashArray: f?.properties.boundaryCheck ? "4 4" : undefined,
-            })}
+            }}
             onEachFeature={(f: Feature, layer: L.Layer) => {
               layer.on("click", (e: L.LeafletMouseEvent) => {
                 const hits = rooms.features.filter((r) =>

@@ -33,7 +33,7 @@ test("departure and arrival autocomplete show selected places and update route",
   ).toHaveValue(/3A201/);
   await expect(
     page.getByText("境界要確認：3A201", { exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 });
 test("symmetric swap preserves time and reverses floor transitions", async ({
   page,
@@ -127,22 +127,22 @@ test("Japanese chrome rounded controls and university purple theme", async ({
     fullPage: true,
   });
 });
-test("route warnings and floor switching preserve result", async ({ page }) => {
+test("floor switching preserves the route without diagnostic notices", async ({ page }) => {
   await expect(
     page.getByText("一部の屋外通路を含みます", { exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await choose(page, "目的地", "3A201");
   await page.getByRole("button", { name: /別の経路/ }).click();
   await page.getByRole("button", { name: "5階", exact: true }).click();
   await expect(page.getByTestId("route-time")).toHaveText("1分16秒");
   await expect(
     page.getByText("境界要確認：3A201", { exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(page.getByText(/研究用プロトタイプ|実地未検証の研究用データ|研究用・暫定版/)).toHaveCount(0);
   await choose(page, "目的地", "3A219");
   await expect(
     page.getByText("地点の確度が低い：3A219", { exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 });
 test("network and loading failures remain usable", async ({ page }) => {
   await expect(page.getByText("背景地図を取得できません。")).toBeVisible();

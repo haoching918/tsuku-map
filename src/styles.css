@@ -351,15 +351,6 @@ h1 {
   white-space: nowrap;
   border-radius: 15px;
 }
-.check-badge {
-  font-size: 9px;
-  background: #fff0db;
-  color: #8f613d;
-  padding: 4px 8px;
-  display: inline-block;
-  margin-top: 8px;
-  border-radius: 20px;
-}
 .section-heading {
   display: flex;
   justify-content: space-between;
@@ -450,18 +441,6 @@ h1 {
   padding: 5px 8px;
   background: #f5f2f8;
   border-radius: 20px;
-}
-.route-warning {
-  display: flex;
-  gap: 7px;
-  font-size: 10px;
-  line-height: 1.8;
-  background: #fff6e9;
-  padding: 9px 12px;
-  border-radius: 12px;
-  color: #8b6640;
-  margin-bottom: 12px;
-  border: 1px solid #faecd8;
 }
 .steps-heading {
   padding-top: 18px;
@@ -1093,9 +1072,6 @@ h1 {
   }
   .small-note {
     font-size: 10px;
-  }
-  .route-warning {
-    font-size: 11px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

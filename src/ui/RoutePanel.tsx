@@ -48,24 +48,7 @@ export default function RoutePanel({
   const elevatorRoute = lookup.routes
     .filter((r) => r.elevatorCount > 0 && r.stairsCount === 0)
     .sort((a, b) => a.sourceTimeSeconds - b.sourceTimeSeconds)[0];
-  const endpointWarnings = [selected.originId, selected.destinationId]
-    .filter((id, i, a) => a.indexOf(id) === i)
-    .flatMap((id) => {
-      const p = dataset.places.features.find((f) => f.properties.id === id);
-      const room = dataset.rooms.features.find((f) => f.properties.id === id);
-      return [
-        ...(room?.properties.boundaryCheck ? ["境界要確認：" + id] : []),
-        ...(p?.properties.sourceConfidence === "low"
-          ? ["地点の確度が低い：" + id]
-          : []),
-      ];
-    });
   const selectedSegments = new Set(selected.segmentIds);
-  const outdoor = dataset.segments.features.some(
-    (f) =>
-      selectedSegments.has(f.properties.id) &&
-      f.properties.linkKind.startsWith("屋外"),
-  );
   const roadway = dataset.segments.features.some(
     (f) =>
       selectedSegments.has(f.properties.id) &&
@@ -176,28 +159,12 @@ export default function RoutePanel({
           <span>データ上の経路長</span>
         </div>
       </div>
-      {roadway && (
-        <p className="route-warning">
-          車道として登録された区間を含みます。横断できる場所は現地で確認してください。
-        </p>
-      )}
-      {outdoor && <p className="route-warning">一部の屋外通路を含みます</p>}
-      {endpointWarnings.map((message) => (
-        <p key={message} className="route-warning">
-          {message}
-        </p>
-      ))}
       <div className="route-facts">
+        {roadway && <span>車道区間あり</span>}
         <span>↟ 階段 {selected.stairsCount}回</span>
         <span>↕ エレベーター {selected.elevatorCount}回</span>
         <span>{selected.floorChanges}回の階移動</span>
       </div>
-      {selected.lowConfidenceCount > 0 && (
-        <div className="route-warning">
-          <span aria-hidden="true">△</span> 要確認の区間を
-          {selected.lowConfidenceCount}件含みます
-        </div>
-      )}
       <details className="route-directions">
         <summary>経路の詳細</summary>
         <div className="section-heading steps-heading">

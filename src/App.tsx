@@ -101,9 +101,6 @@ function Viewer({
   const selectedPlace = state.selectedPlaceId
     ? placeMap.get(state.selectedPlaceId)
     : undefined;
-  const selectedRoom = dataset.rooms.features.find(
-    (f) => f.properties.id === state.selectedPlaceId,
-  );
   const choosePlace = (id: string) =>
     dispatch({ type: "place", id, floor: getFloor(id) });
   const chooseStep = (id: string, floor?: Floor) => {
@@ -219,19 +216,6 @@ function Viewer({
                 </span>
                 <strong>{selectedPlace.properties.id}</strong>
                 <p>{selectedPlace.properties.name}</p>
-                <small>
-                  データ確度：
-                  {(
-                    { high: "高", mid: "中", low: "低" } as Record<
-                      string,
-                      string
-                    >
-                  )[selectedPlace.properties.sourceConfidence || ""] || "不明"}
-                  （未検証）
-                </small>
-                {selectedRoom?.properties.boundaryCheck && (
-                  <span className="check-badge">境界要確認</span>
-                )}
               </div>
               <div className="place-actions">
                 <button

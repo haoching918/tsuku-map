@@ -19,10 +19,6 @@ export default function DataNotice({ manifest }: { manifest: Manifest }) {
           <dd>提供グラフの区間別所要時間を使用</dd>
           <dt>経路長</dt>
           <dd>上下移動の距離は含みません</dd>
-          <dt>制約</dt>
-          <dd>
-            扉・混雑・通行許可は未検証。階の位置合わせ・部屋の境界に要確認箇所があります。
-          </dd>
           <dt>版</dt>
           <dd>{manifest.datasetVersion}</dd>
           <dt>変換日</dt>
