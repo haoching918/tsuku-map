@@ -76,7 +76,7 @@ for e in old["edges"]:
         out["edges"].append(e)
 
 # The indoor and outdoor releases digitized these entrances separately.
-for portal, door in [("3K-S", "3K_1F_E01"), ("3L-S", "3L_1F_E01")]:
+for portal, door in [("3K-S", "3K_1F_E01")]:
     start = next(p["geometry"]["coordinates"] for p in out["places"] if p["properties"]["id"] == portal)
     end = position(nodes[door])
     length = round(math.hypot((end[0]-start[0])*90030, (end[1]-start[1])*110970), 1)

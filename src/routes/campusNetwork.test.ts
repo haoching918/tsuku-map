@@ -24,7 +24,7 @@ it("connects every published point and preserves unique search IDs", () => {
     for (const hop of graph.get(id)!) seen.add(hop.to);
   }
   expect(seen.size).toBe(points.size);
-  expect(dataset.places.features).toHaveLength(438);
+  expect(dataset.places.features).toHaveLength(490);
 });
 
 it.each([
@@ -39,6 +39,8 @@ it.each([
 });
 
 it.each([
+  ["BUS_筑波大学中央_1", 327, 392.0],
+  ["BUS_筑波大学中央_2", 338, 406.2],
   ["BUS_第三エリア前_1", 202, 242.4],
   ["BUS_第三エリア前_2", 305, 365.9],
 ] as const)(
@@ -54,6 +56,12 @@ it.each([
     }
   },
 );
+
+it("uses a supplied 3L doorway on the route to the central bus stop", () => {
+  const result = routeCampus(network, "3L103", "BUS_筑波大学中央_1")!;
+  expect(result.route.pathIds).toContainEqual(expect.stringMatching(/^3L_1F_E0[12]$/));
+  expect(Math.round(result.route.sourceTimeSeconds)).toBe(447);
+});
 
 it("offers each connected elevator and stair landing in both directions", () => {
   for (const [id, targets] of network.landings) {
@@ -80,7 +88,7 @@ it("uses the GIS ground network between 3B, 3L and the gym", () => {
   }
   for (const destination of ["3L-S", "GYM3-S"]) {
     const result = routeCampus(network, "3B107", destination)!;
-    expect(result.route.pathIds.some((id) => id.startsWith("1211/"))).toBe(true);
+    expect(result.route.pathIds.some((id) => id.startsWith("outdoor/"))).toBe(true);
     expect(result.segments.some((s) => s.geometry.type === "LineString" && s.geometry.coordinates.length > 2)).toBe(true);
     expect(result.route.pathIds.at(-1)).toBe(destination);
   }

@@ -360,7 +360,7 @@ export default function CampusMap({
             (f) =>
               f.properties.floorId === floor &&
               f.properties.kind === "出入口" &&
-              !f.properties.id.startsWith("1211/"), // exterior attachment for the same 3A doorway
+              !f.properties.id.startsWith("outdoor/"), // exterior attachment for the same 3A doorway
           )
           .map((f) => (
             <Landmark
