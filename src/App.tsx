@@ -35,7 +35,6 @@ function Header() {
         </span>
       </a>
       <div className="header-meta">
-        <span className="research-badge">研究用プロトタイプ</span>
         <span className="header-location">筑波大学 第二・第三エリア</span>
       </div>
     </header>
@@ -294,7 +293,6 @@ function Viewer({
             {state.selectedFloor === "5F"
               ? "5階は2B・3A・3L棟を収録"
               : `${dataset.places.features.length}地点 / 1〜5階`}
-            <span>研究用・暫定版</span>
           </div>
         </section>
       </main>

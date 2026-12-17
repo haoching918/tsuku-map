@@ -2,10 +2,6 @@ import type { Manifest } from "../data/types";
 export default function DataNotice({ manifest }: { manifest: Manifest }) {
   return (
     <section className="data-notice">
-      <div className="notice-title">
-        <span className="status-dot" />
-        実地未検証の研究用データ
-      </div>
       <p>
         第二・第三エリアの徒歩経路（一部の屋外通路を含む）。5階は一部、キャンパス全体の屋外・自転車は対象外です。
       </p>

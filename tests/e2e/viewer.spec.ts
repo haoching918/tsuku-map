@@ -138,7 +138,7 @@ test("route warnings and floor switching preserve result", async ({ page }) => {
   await expect(
     page.getByText("境界要確認：3A201", { exact: true }),
   ).toBeVisible();
-  await expect(page.getByText("実地未検証の研究用データ")).toBeVisible();
+  await expect(page.getByText(/研究用プロトタイプ|実地未検証の研究用データ|研究用・暫定版/)).toHaveCount(0);
   await choose(page, "目的地", "3A219");
   await expect(
     page.getByText("地点の確度が低い：3A219", { exact: true }),

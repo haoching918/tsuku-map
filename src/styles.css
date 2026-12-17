@@ -92,14 +92,6 @@ h1 {
   align-items: center;
   gap: 20px;
 }
-.research-badge {
-  border: 1px solid #e5dced;
-  border-radius: 30px;
-  padding: 7px 13px;
-  font-size: 10px;
-  color: #73538e;
-  background: #faf7fd;
-}
 .header-location {
   font-size: 11px;
   color: var(--muted);
@@ -557,14 +549,6 @@ h1 {
   color: #84758e;
   line-height: 1.95;
 }
-.notice-title {
-  font-size: 11px;
-  color: #806c42;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 7px;
-}
 .status-dot {
   height: 5px;
   width: 5px;
@@ -753,12 +737,6 @@ h1 {
   border-radius: 16px;
   padding: 7px 11px;
   max-width: calc(100% - 90px);
-}
-.coverage-note > span:last-child {
-  padding-left: 10px;
-  margin-left: 5px;
-  border-left: 1px solid #e0d7e8;
-  color: #a38b57;
 }
 .room-label.leaflet-tooltip {
   border: 0;
@@ -951,10 +929,6 @@ h1 {
   .header-location {
     display: none;
   }
-  .research-badge {
-    font-size: 9px;
-    padding: 6px 10px;
-  }
   .workspace {
     display: flex;
     flex-direction: column-reverse;
@@ -1086,10 +1060,6 @@ h1 {
     max-width: calc(100% - 68px);
     gap: 4px;
   }
-  .coverage-note > span:last-child {
-    padding-left: 6px;
-    margin-left: 0;
-  }
   .leaflet-bottom.leaflet-right {
     bottom: 25px;
     right: 0;
@@ -1120,9 +1090,6 @@ h1 {
   }
   .data-notice {
     font-size: 10px;
-  }
-  .notice-title {
-    font-size: 11px;
   }
   .small-note {
     font-size: 10px;
