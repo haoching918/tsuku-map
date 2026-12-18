@@ -59,7 +59,7 @@ function Viewer({
       selectedFloor: from?.floorId ?? defaults.selectedFloor,
     };
   });
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const catalog = useMemo(() => buildRouteCatalog(network.dataset), [network]);
   const calculated = useMemo(
     () =>
@@ -116,11 +116,12 @@ function Viewer({
             className="mobile-toggle"
             onClick={() => setExpanded(!expanded)}
             aria-expanded={expanded}
+            aria-controls="route-panel-content"
           >
             {expanded ? "経路パネルを折りたたむ" : "検索・経路を開く"}
             <span>{expanded ? "−" : "＋"}</span>
           </button>
-          <div className="sidebar-body">
+          <div className="sidebar-body" id="route-panel-content">
             <section className="journey-form" aria-label="経路の設定">
               <div className="journey-rail" aria-hidden="true">
                 <span className="origin-ring" />

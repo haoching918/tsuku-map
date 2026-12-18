@@ -11,6 +11,8 @@ test.beforeEach(async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "TsukuMap", exact: true }),
   ).toBeVisible();
+  const panel = page.getByRole("button", { name: "検索・経路を開く" });
+  if (await panel.isVisible()) await panel.click();
   await expect(page.getByTestId("route-time")).toHaveText("32秒");
 });
 test("departure and arrival autocomplete show selected places and update route", async ({
@@ -273,4 +275,17 @@ test("bus stops are selectable and mapped facilities change floors off-route", a
       .click();
     await page.getByRole("button", { name: "↓ 1階へ" }).click();
   }
+});
+
+test("mobile map gains space when the panel closes and shows the legend on demand", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  const map = page.locator(".campus-map");
+  const expanded = await map.boundingBox();
+  await page.getByRole("button", { name: "経路パネルを折りたたむ" }).click();
+  const collapsed = await map.boundingBox();
+  expect(collapsed!.height).toBeGreaterThan(expanded!.height);
+  expect(collapsed!.height).toBeGreaterThan(page.viewportSize()!.height * 0.7);
+  await expect(page.locator(".map-legend")).toBeHidden();
+  await page.getByRole("button", { name: "凡例" }).click();
+  await expect(page.locator(".map-legend")).toBeVisible();
 });

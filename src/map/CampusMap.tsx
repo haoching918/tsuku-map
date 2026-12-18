@@ -54,6 +54,11 @@ function ViewEffects({
 }) {
   const map = useMap();
   useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  useEffect(() => {
     const path = new Set(route?.pathIds);
     const points = [...dataset.places.features, ...dataset.nodes.features];
     const visible = path.size
@@ -120,6 +125,7 @@ export default function CampusMap({
   stepId: string | null;
   onStepSelect: (id: string, floor?: Floor) => void;
 }) {
+  const [legendOpen, setLegendOpen] = useState(false);
   const [tileError, setTileError] = useState(false);
   const [candidates, setCandidates] = useState<string[]>([]);
   const rooms = useMemo(
@@ -448,7 +454,9 @@ export default function CampusMap({
         <strong>第二・第三エリア</strong>
         <small>{floorLabel(floor)} · 徒歩経路</small>
       </div>
-      <div className="map-legend">
+      <button className="legend-toggle" aria-expanded={legendOpen} aria-controls="map-legend"
+        onClick={() => setLegendOpen(!legendOpen)}>凡例</button>
+      <div id="map-legend" className={"map-legend" + (legendOpen ? " open" : "")}>
         <span>
           <svg className="door-key" aria-hidden="true" viewBox="0 0 24 24">
             <path d={doorwayPath} />

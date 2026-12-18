@@ -888,9 +888,10 @@ h1 {
     padding: 32px 30px 0;
   }
 }
+.legend-toggle { display: none; }
 @media (max-width: 800px) {
   .app-header {
-    height: 70px;
+    height: 52px;
     padding: 0 18px;
   }
   .brand {
@@ -911,24 +912,30 @@ h1 {
   .workspace {
     display: flex;
     flex-direction: column-reverse;
-    height: auto;
-    min-height: calc(100dvh - 70px);
+    height: calc(100dvh - 52px);
+    min-height: 0;
   }
   .map-area {
-    height: 48dvh;
-    min-height: 350px;
-    flex: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
   }
   .sidebar {
-    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    max-height: 46dvh;
+    padding-bottom: env(safe-area-inset-bottom);
     border-right: 0;
     border-top: 1px solid var(--line);
     border-radius: 24px 24px 0 0;
-    margin-top: -10px;
+    margin-top: 0;
     position: relative;
   }
   .sidebar-body {
-    padding: 22px 18px 0;
+    padding: 12px 16px 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .intro {
     padding: 0 5px 20px;
@@ -976,73 +983,60 @@ h1 {
     padding-left: 11px;
   }
   .endpoint-input input {
-    font-size: 12px;
+    font-size: 16px;
   }
   .endpoint-results {
     left: -28px;
     right: -33px;
     max-height: 260px;
   }
-  .map-stamp {
-    top: 16px;
-    left: 16px;
-    padding: 12px 15px;
-    border-radius: 18px;
-  }
-  .map-stamp strong {
-    font-size: 28px;
-  }
-  .map-stamp strong span {
-    font-size: 14px;
-  }
-  .map-stamp .eyebrow {
-    font-size: 8px;
-  }
-  .map-stamp small {
-    font-size: 8px;
-  }
+  .map-stamp, .coverage-note, .floor-control > span { display: none; }
   .floor-control {
-    right: 12px;
-    top: 16px;
-    padding: 6px;
-    border-radius: 20px;
+    position: static;
+    order: -1;
+    flex-direction: row;
+    justify-content: center;
+    padding: 2px;
+    border-radius: 0;
+    box-shadow: none;
   }
-  .floor-control button {
-    padding: 9px 10px;
-    font-size: 11px;
-    min-height: 36px;
-    border-radius: 13px;
+  .floor-control button { padding: 6px 12px; min-height: 36px; }
+  .legend-toggle {
+    display: block;
+    position: absolute;
+    z-index: 500;
+    bottom: 20px;
+    left: 8px;
+    padding: 8px 12px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 12px;
   }
-  .floor-control > span {
-    font-size: 7px;
-    padding: 5px 0;
+  .map-legend { display: none; }
+  .map-legend.open {
+    display: grid;
+    left: 8px;
+    bottom: 62px;
+    gap: 6px;
+    padding: 10px;
   }
   .tile-notice {
-    left: 16px;
-    top: 140px;
-    max-width: 184px;
-    font-size: 8px;
-    padding: 9px 11px;
+    position: static;
+    max-width: none;
+    padding: 2px 8px;
+    border: 0;
+    font-size: 10px;
   }
-  .map-legend {
-    bottom: 53px;
-    left: 12px;
-    padding: 9px 12px;
-    gap: 12px;
-    font-size: 8px;
+  .tile-notice span { display: none; }
+  .map-shell {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
   }
-  .coverage-note {
-    left: 12px;
-    bottom: 23px;
-    font-size: 7px;
-    padding: 6px 9px;
-    max-width: calc(100% - 68px);
-    gap: 4px;
-  }
-  .leaflet-bottom.leaflet-right {
-    bottom: 25px;
-    right: 0;
-  }
+  .campus-map { flex: 1; min-height: 0; }
+  .leaflet-bottom.leaflet-right { bottom: 0; right: 0; }
   .leaflet-control-attribution {
     font-size: 7px !important;
   }
@@ -1231,18 +1225,26 @@ h1 {
 }
 @media (max-width: 800px) {
   .place-details {
-    top: auto;
-    bottom: 32px;
-    left: 12px;
-    width: calc(100% - 92px);
-    padding: 14px;
-    padding-right: 40px;
+    position: relative;
+    order: 1;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    padding: 6px 44px 6px 12px;
     margin: 0;
-    gap: 2px;
+    gap: 8px;
+    left: auto;
+    top: auto;
+    border-radius: 0;
+    box-shadow: none;
+    overflow-wrap: anywhere;
   }
   .place-details strong {
-    font-size: 20px;
+    font-size: 14px;
+    margin: 0;
   }
+  .place-details p { font-size: 12px; }
+  .place-details .place-actions button { padding: 8px; white-space: nowrap; }
   .place-details .place-actions {
     margin-top: 4px;
   }
